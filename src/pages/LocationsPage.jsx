@@ -1,0 +1,333 @@
+import React, { useMemo, useState } from "react";
+import {
+  MapPin,
+  Star,
+  Clock,
+  CalendarDays,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
+import { INITIAL_GYMS } from "../data/mockData";
+
+export default function LocationsPage() {
+  const [search, setSearch] = useState("");
+  const [city, setCity] = useState("All Cities");
+  const [type, setType] = useState("All Types");
+  const [rating, setRating] = useState("Any Rating");
+
+  const cities = ["All Cities", ...new Set(INITIAL_GYMS.map((g) => g.city))];
+  const filteredGyms = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return INITIAL_GYMS.filter((g) => {
+      const matchesSearch =
+        !q ||
+        [g.name, g.city, g.area, g.address, ...g.amenities]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      const matchesCity = city === "All Cities" || g.city === city;
+      const matchesType = type === "All Types" || g.type === type;
+      const matchesRating =
+        rating === "Any Rating" || g.rating >= Number(rating);
+      return matchesSearch && matchesCity && matchesType && matchesRating;
+    });
+  }, [search, city, type, rating]);
+
+  return (
+    <div
+      className="section-container"
+      style={{ paddingTop: 55, paddingBottom: 80 }}
+    >
+      <div style={{ marginBottom: 28 }}>
+        <p
+          className="text-accent"
+          style={{
+            fontWeight: 700,
+            letterSpacing: 3,
+            fontSize: ".82rem",
+            marginBottom: 8,
+          }}
+        >
+          GYM LOCATOR
+        </p>
+        <h1
+          style={{
+            fontSize: "clamp(2rem,4vw,3rem)",
+            fontWeight: 800,
+            marginBottom: 8,
+          }}
+        >
+          FIND YOUR <span className="text-gradient">NEXT GYM</span>
+        </h1>
+        <p className="muted" style={{ maxWidth: 720 }}>
+          Explore FitAccess flagship arenas and verified partner gyms across
+          India.
+        </p>
+      </div>
+
+      <div className="glass-panel" style={{ padding: 18, marginBottom: 28 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            marginBottom: 14,
+            fontWeight: 700,
+          }}
+        >
+          <SlidersHorizontal size={16} className="text-accent" /> Find a gym
+        </div>
+        <div
+          className="filter-grid"
+          style={{
+            display: "grid",
+            gridTemplateColumns:
+              "minmax(220px,2fr) repeat(3,minmax(140px,1fr))",
+            gap: 10,
+          }}
+        >
+          <div style={{ position: "relative" }}>
+            <Search
+              size={16}
+              style={{
+                position: "absolute",
+                left: 12,
+                top: "50%",
+                transform: "translateY(-50%)",
+                color: "var(--text-secondary)",
+              }}
+            />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search gym, city, area or amenity"
+              className="form-input"
+              style={{ paddingLeft: 36 }}
+            />
+          </div>
+          <select
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            className="form-input"
+          >
+            {cities.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            className="form-input"
+          >
+            <option>All Types</option>
+            <option>Owned</option>
+            <option>Partnered</option>
+          </select>
+          <select
+            value={rating}
+            onChange={(e) => setRating(e.target.value)}
+            className="form-input"
+          >
+            <option>Any Rating</option>
+            <option value="4.8">4.8+ Rating</option>
+            <option value="4.6">4.6+ Rating</option>
+            <option value="4">4.0+ Rating</option>
+          </select>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 12,
+            marginTop: 14,
+            flexWrap: "wrap",
+          }}
+        >
+          <span className="muted" style={{ fontSize: ".78rem" }}>
+            Showing{" "}
+            <strong className="text-accent">{filteredGyms.length}</strong> of{" "}
+            {INITIAL_GYMS.length} fitness centers
+          </span>
+          <button
+            className="btn btn-outline"
+            onClick={() => {
+              setSearch("");
+              setCity("All Cities");
+              setType("All Types");
+              setRating("Any Rating");
+            }}
+            style={{ padding: "7px 12px", fontSize: ".75rem" }}
+          >
+            Clear Filters
+          </button>
+        </div>
+      </div>
+
+      {filteredGyms.length === 0 ? (
+        <div
+          className="glass-panel"
+          style={{ padding: 40, textAlign: "center" }}
+        >
+          <h3>No gyms found</h3>
+          <p className="muted">Try changing your search or filters.</p>
+        </div>
+      ) : (
+        <div
+          className="card-grid"
+          style={{ gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))" }}
+        >
+          {filteredGyms.map((gym, i) => (
+            <article
+              key={gym.id}
+              className="glass-panel hover-card"
+              style={{
+                overflow: "hidden",
+                animation: `fadeInUp .5s ease ${i * 50}ms both`,
+              }}
+            >
+              <div
+                style={{
+                  height: 190,
+                  position: "relative",
+                  overflow: "hidden",
+                }}
+              >
+                <img
+                  src={gym.image}
+                  alt={gym.name}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+                <span
+                  style={{
+                    position: "absolute",
+                    top: 12,
+                    left: 12,
+                    padding: "5px 9px",
+                    borderRadius: 7,
+                    fontSize: 10,
+                    fontWeight: 800,
+                    background: "rgba(0,0,0,.68)",
+                    color: "#fff",
+                  }}
+                >
+                  {gym.city}
+                </span>
+                <span
+                  style={{
+                    position: "absolute",
+                    top: 12,
+                    right: 12,
+                    padding: "5px 9px",
+                    borderRadius: 7,
+                    fontSize: 10,
+                    fontWeight: 800,
+                    background:
+                      gym.type === "Owned"
+                        ? "var(--accent-primary)"
+                        : "#0891b2",
+                    color: "#fff",
+                  }}
+                >
+                  {gym.type === "Owned" ? "Company Flagship" : "Partnered Gym"}
+                </span>
+              </div>
+              <div style={{ padding: 20 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    alignItems: "flex-start",
+                  }}
+                >
+                  <h3 style={{ fontSize: "1.05rem", margin: 0 }}>{gym.name}</h3>
+                  <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                    <strong className="text-accent">₹{gym.pricePerDay}</strong>
+                    <span
+                      className="muted"
+                      style={{ display: "block", fontSize: 10 }}
+                    >
+                      / day
+                    </span>
+                  </div>
+                </div>
+                <p
+                  className="muted"
+                  style={{
+                    fontSize: ".78rem",
+                    margin: "10px 0",
+                    display: "flex",
+                    gap: 6,
+                  }}
+                >
+                  <MapPin size={14} className="text-accent" />
+                  {gym.address}
+                </p>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: 12,
+                    fontSize: ".76rem",
+                    color: "var(--text-secondary)",
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "flex",
+                      gap: 4,
+                      alignItems: "center",
+                      color: "#fbbf24",
+                    }}
+                  >
+                    <Star size={13} fill="currentColor" />
+                    {gym.rating} ({gym.reviewsCount})
+                  </span>
+                  <span
+                    style={{ display: "flex", gap: 4, alignItems: "center" }}
+                  >
+                    <Clock size={13} />
+                    {gym.timing}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 6,
+                    marginTop: 12,
+                  }}
+                >
+                  {gym.amenities.map((a) => (
+                    <span
+                      key={a}
+                      className="badge badge-green"
+                      style={{ fontSize: 10 }}
+                    >
+                      {a}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  className="btn btn-outline"
+                  disabled
+                  style={{
+                    background:"var(--accent-secondary)",
+                    width: "100%",
+                    marginTop: 18,
+                    padding: "10px 14px",
+                    fontSize: ".85rem",
+                    opacity: 0.65,
+                  }}
+                >
+                  <CalendarDays size={15} style={{ marginRight: 7 }} />
+                  Book Now
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
