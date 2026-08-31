@@ -1,4 +1,5 @@
 import React from "react";
+import "./App.css";
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -9,6 +10,7 @@ import StorePage from "./pages/StorePage";
 import LocationsPage from "./pages/LocationsPage";
 import ReviewsPage from "./pages/ReviewsPage";
 import AccountPage from "./pages/AccountPage";
+import ProfileEditPage from "./pages/ProfileEditPage";
 import QrAttendance from "./pages/QrAttendance";
 
 export default function App() {
@@ -19,6 +21,7 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/profile-edit" element={<ProfileEditPage />} />
         <Route path="/memberships" element={<MembershipsPage />} />
         <Route path="/store" element={<StorePage />} />
         <Route path="/locations" element={<LocationsPage />} />

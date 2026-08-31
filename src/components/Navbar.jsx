@@ -57,8 +57,21 @@ export default function Navbar() {
             <ShoppingBag size={19}/>
           </button>
           <button onClick={()=>go("/account")} style={{display:"flex",alignItems:"center",gap:8,padding:"7px 11px",border:"1px solid var(--glass-border)",borderRadius:999,background:"var(--glass-bg)",color:"var(--text-primary)"}}>
-            <span style={{width:25,height:25,borderRadius:"50%",background:"var(--accent-primary)",display:"grid",placeItems:"center",fontSize:12,fontWeight:800,color:"#fff"}}>A</span>
-            <span style={{fontSize:12,fontWeight:700}}>Sign in</span>
+            {localStorage.getItem("fitaccess_role") ? (
+              <>
+                <span style={{width:25,height:25,borderRadius:"50%",background:"var(--accent-primary)",display:"grid",placeItems:"center",fontSize:12,fontWeight:800,color:"#fff"}}>
+                  {localStorage.getItem("fitaccess_role") === "user" ? "A" : localStorage.getItem("fitaccess_role") === "admin" ? "S" : "I"}
+                </span>
+                <span style={{fontSize:12,fontWeight:700}}>
+                  {localStorage.getItem("fitaccess_role") === "user" ? "Arjun" : localStorage.getItem("fitaccess_role") === "admin" ? "Admin" : "Iron Temple"}
+                </span>
+              </>
+            ) : (
+              <>
+                <span style={{width:25,height:25,borderRadius:"50%",background:"rgba(255,255,255,0.1)",display:"grid",placeItems:"center",fontSize:12,fontWeight:800,color:"#fff"}}>?</span>
+                <span style={{fontSize:12,fontWeight:700}}>Sign in</span>
+              </>
+            )}
           </button>
         </div>
 
@@ -71,7 +84,9 @@ export default function Navbar() {
 
       {mobileOpen && <div style={{position:"absolute",top:"var(--nav-height)",left:0,right:0,padding:"10px 20px 18px",background:"rgba(15,23,42,.98)",borderBottom:"1px solid var(--glass-border)",backdropFilter:"blur(16px)"}}>
         {links.map(([path,label,Icon]) => <button key={path} onClick={()=>go(path)} style={{width:"100%",display:"flex",alignItems:"center",gap:12,padding:"12px",border:"none",borderRadius:9,background:location.pathname===path?"rgba(16,185,129,.1)":"transparent",color:location.pathname===path?"var(--accent-primary)":"var(--text-secondary)",textAlign:"left",fontWeight:600}}><Icon size={18}/>{label}</button>)}
-        <button onClick={()=>go("/account")} style={{width:"100%",marginTop:8,padding:"12px",border:"1px solid var(--glass-border)",borderRadius:9,background:"var(--glass-bg)",color:"var(--text-primary)",textAlign:"left",fontWeight:700}}>Sign In</button>
+        <button onClick={()=>go("/account")} style={{width:"100%",marginTop:8,padding:"12px",border:"1px solid var(--glass-border)",borderRadius:9,background:"var(--glass-bg)",color:"var(--text-primary)",textAlign:"left",fontWeight:700}}>
+          {localStorage.getItem("fitaccess_role") ? "Account Dashboard" : "Sign In"}
+        </button>
       </div>}
     </header>
   );
