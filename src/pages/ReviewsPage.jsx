@@ -115,11 +115,10 @@ export default function ReviewsPage() {
       </div>
       <div
         className="glass-panel"
-        style={{ padding: 18, marginTop: 24, textAlign: "center" }}
+        style={{ padding: 10, marginTop: 24, textAlign: "center" }}
       >
-        <p className="muted" style={{ fontSize: ".82rem" }}>
-          Review submission will be enabled when dynamic features are
-          integrated.
+        <p className="muted" style={{ fontSize: "1.0rem" }}>
+          Add Review
         </p>
       </div>
     </div>
