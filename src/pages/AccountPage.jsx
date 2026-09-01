@@ -1,354 +1,223 @@
-import React from "react";
-import { QrCode, Activity, MapPin, TrendingUp, Calendar, Wallet, Save } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { QrCode, Activity, MapPin, TrendingUp, Calendar, Wallet, Save, Users, LogOut, DollarSign, Dumbbell, ShieldCheck, Settings } from "lucide-react";
 
 export default function AccountPage() {
+  const [role, setRole] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem("fitaccess_role");
+    if (!storedRole) {
+      navigate("/login");
+    } else {
+      setRole(storedRole);
+    }
+  }, [navigate]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("fitaccess_role");
+    navigate("/login");
+  };
+
+  if (!role) return null;
+
   return (
-    <div
-      style={{
-        padding: "40px 32px 80px",
-        maxWidth: "var(--max-width)",
-        margin: "0 auto",
-        width: "100%"
-      }}
-    >
-      <div style={{ marginBottom: 32 }}>
-        <p
-          className="text-accent"
-          style={{
-            fontSize: ".85rem",
-            fontWeight: 700,
-            letterSpacing: 2,
-            marginBottom: 4
-          }}
-        >
-          ACCOUNT PREVIEW
-        </p>
-
-        <h1
-          style={{
-            fontSize: "clamp(1.8rem, 4vw, 2.5rem)",
-            fontWeight: 800
-          }}
-        >
-          Arjun Mehta
-        </h1>
-
-        <p className="muted">Static account layout for Phase 1 evaluation.</p>
+    <div className="account-page-container">
+      <div className="account-header-bar">
+        <div>
+          <p className="account-preview-tag">ACCOUNT DASHBOARD</p>
+          <h1 className="account-title">
+            {role === "user" ? "Arjun Mehta" : role === "admin" ? "System Admin" : "Iron Temple Gym"}
+          </h1>
+        </div>
+        <button onClick={handleLogout} className="btn btn-outline logout-btn">
+          <LogOut size={16} /> Logout
+        </button>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-          gap: 20,
-          marginBottom: 32
-        }}
-      >
+      {role === "user" && <UserDashboard />}
+      {role === "admin" && <AdminDashboard />}
+      {role === "owner" && <OwnerDashboard />}
+    </div>
+  );
+}
+
+function UserDashboard() {
+  const profile = {
+    name: "Arjun Mehta",
+    phone: "+91 98765 43210",
+    email: "user@test.com",
+    city: "Mumbai"
+  };
+
+  return (
+    <>
+      <div className="stats-grid">
         {[
           { icon: <TrendingUp size={22} />, label: "Workouts This Month", value: 13 },
-          { icon: <MapPin size={22} />, label: "Gyms Visited", value: 1 },
+          { icon: <MapPin size={22} />, label: "Gyms Visited", value: 3 },
           { icon: <Activity size={22} />, label: "Active Streak", value: "4d" },
           { icon: <Calendar size={22} />, label: "Classes Booked", value: 1 }
         ].map((s, i) => (
-          <div
-            key={i}
-            className="glass-panel"
-            style={{
-              padding: "20px 24px",
-              display: "flex",
-              alignItems: "center",
-              gap: 16
-            }}
-          >
-            <div
-              style={{
-                background: "rgba(16, 185, 129, .12)",
-                padding: 12,
-                borderRadius: 10,
-                color: "var(--accent-primary)",
-                flexShrink: 0
-              }}
-            >
-              {s.icon}
-            </div>
-
+          <div key={i} className="glass-panel stat-card">
+            <div className="stat-icon-wrapper">{s.icon}</div>
             <div>
-              <div
-                className="muted"
-                style={{
-                  fontSize: ".82rem",
-                  marginBottom: 2
-                }}
-              >
-                {s.label}
-              </div>
-
-              <div
-                style={{
-                  fontSize: "1.6rem",
-                  fontWeight: 800,
-                  lineHeight: 1
-                }}
-              >
-                {s.value}
-              </div>
+              <div className="stat-label">{s.label}</div>
+              <div className="stat-value">{s.value}</div>
             </div>
           </div>
         ))}
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 340px",
-          gap: 28,
-          alignItems: "start"
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 28
-          }}
-        >
-          <div
-            className="glass-panel"
-            style={{
-              padding: "28px 32px"
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 20
-              }}
-            >
-              <h2
-                style={{
-                  fontSize: "1rem",
-                  fontWeight: 700,
-                  color: "var(--text-secondary)",
-                  textTransform: "uppercase",
-                  letterSpacing: 1
-                }}
-              >
-                Active Membership
-              </h2>
-
-              <span
-                style={{
-                  background: "rgba(16, 185, 129, .2)",
-                  color: "var(--accent-primary)",
-                  padding: "4px 12px",
-                  borderRadius: 20,
-                  fontSize: ".76rem",
-                  fontWeight: 800
-                }}
-              >
-                ACTIVE
-              </span>
+      <div className="dashboard-grid">
+        <div className="dashboard-main-col">
+          <div className="glass-panel dashboard-panel">
+            <div className="panel-header-row">
+              <h2 className="panel-title">Active Membership</h2>
+              <span className="badge-active">ACTIVE</span>
             </div>
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-end",
-                flexWrap: "wrap",
-                gap: 12
-              }}
-            >
+            <div className="membership-details">
               <div>
-                <h3
-                  style={{
-                    fontSize: "1.7rem",
-                    fontWeight: 800,
-                    marginBottom: 4
-                  }}
-                >
-                  City Nomad Monthly
-                </h3>
-
-                <p
-                  className="text-accent"
-                  style={{
-                    fontSize: ".85rem"
-                  }}
-                >
-                  Valid until 30 June 2026
-                </p>
+                <h3 className="membership-name">City Nomad Monthly</h3>
+                <p className="membership-validity">Valid until 30 June 2026</p>
               </div>
-
-              <div style={{ textAlign: "right" }}>
+              <div className="membership-price">
                 <Wallet size={22} color="var(--accent-primary)" />
-                <strong
-                  style={{
-                    fontSize: "1.15rem"
-                  }}
-                >
-                  ₹1,500
-                </strong>
+                <strong>₹1,500</strong>
               </div>
             </div>
           </div>
 
-          <div
-            className="glass-panel"
-            style={{
-              padding: "28px 32px"
-            }}
-          >
-            <h2
-              style={{
-                fontSize: "1rem",
-                fontWeight: 700,
-                color: "var(--text-secondary)",
-                textTransform: "uppercase",
-                letterSpacing: 1,
-                marginBottom: 20
-              }}
-            >
-              Profile Settings
-            </h2>
+          <div className="glass-panel dashboard-panel">
+            <h2 className="panel-title">Profile Summary</h2>
+            
+            <div className="profile-grid">
+              <label className="profile-label">
+                Full Name
+                <div className="form-input read-only-input">{profile.name}</div>
+              </label>
+              <label className="profile-label">
+                Phone
+                <div className="form-input read-only-input">{profile.phone}</div>
+              </label>
+              <label className="profile-label">
+                Email
+                <div className="form-input read-only-input">{profile.email}</div>
+              </label>
+              <label className="profile-label">
+                City
+                <div className="form-input read-only-input">{profile.city}</div>
+              </label>
+            </div>
+            
+            <Link to="/profile-edit" className="btn btn-outline edit-btn" style={{ display: 'inline-flex', marginTop: '16px' }}>
+              <Settings size={15} /> Edit Profile Details
+            </Link>
+          </div>
+        </div>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: 16
-              }}
-            >
+        <div className="glass-panel pass-panel">
+          <h2 className="panel-title mb-2">Your Access Pass</h2>
+          <p className="pass-subtitle">Ready for your next workout?</p>
+          
+          <Link to="/scan-pass" className="btn btn-primary qr-link-btn">
+            <QrCode size={20} className="mr-2" /> Show QR Code
+          </Link>
+
+          <p className="pass-id">ID: FA-9823-XYZ</p>
+          <div className="pass-info-box">City Nomad Monthly · 12 passes</div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function AdminDashboard() {
+  return (
+    <>
+      <div className="stats-grid">
+        {[
+          { icon: <Users size={22} />, label: "Total Users", value: "1,245" },
+          { icon: <Dumbbell size={22} />, label: "Partner Gyms", value: "48" },
+          { icon: <DollarSign size={22} />, label: "MRR", value: "₹4.5L" },
+          { icon: <ShieldCheck size={22} />, label: "Active Issues", value: "2" }
+        ].map((s, i) => (
+          <div key={i} className="glass-panel stat-card">
+            <div className="stat-icon-wrapper">{s.icon}</div>
+            <div>
+              <div className="stat-label">{s.label}</div>
+              <div className="stat-value">{s.value}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="glass-panel dashboard-panel mb-4">
+        <h2 className="panel-title">System Overview</h2>
+        <p className="muted-text">Welcome to the FitAccess Administration portal. Here you can manage users, gyms, and view platform analytics.</p>
+        <div className="admin-actions">
+          <button className="btn btn-primary mr-2 mt-4">Manage Users</button>
+          <button className="btn btn-outline mr-2 mt-4">Manage Gyms</button>
+          <button className="btn btn-outline mt-4">View Reports</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function OwnerDashboard() {
+  return (
+    <>
+      <div className="stats-grid">
+        {[
+          { icon: <Activity size={22} />, label: "Check-ins Today", value: "142" },
+          { icon: <Users size={22} />, label: "Active Members", value: "89" },
+          { icon: <DollarSign size={22} />, label: "Revenue (MTD)", value: "₹85K" },
+          { icon: <Calendar size={22} />, label: "Upcoming Classes", value: "4" }
+        ].map((s, i) => (
+          <div key={i} className="glass-panel stat-card">
+            <div className="stat-icon-wrapper">{s.icon}</div>
+            <div>
+              <div className="stat-label">{s.label}</div>
+              <div className="stat-value">{s.value}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="dashboard-grid">
+        <div className="dashboard-main-col">
+          <div className="glass-panel dashboard-panel">
+            <div className="panel-header-row">
+              <h2 className="panel-title">Gym Profile: Iron Temple</h2>
+              <span className="badge-active">VERIFIED</span>
+            </div>
+            <div className="profile-grid mt-4">
               {[
-                ["Full Name", "Arjun Mehta"],
-                ["Phone", "+91 98765 43210"],
-                ["Email", "arjun.fitness@gmail.com"],
-                ["City", "Mumbai"]
+                ["Manager", "Rajesh Kumar"],
+                ["Location", "Andheri West, Mumbai"],
+                ["Email", "owner@test.com"],
+                ["Status", "Open (closes at 11PM)"]
               ].map(([label, value]) => (
-                <label
-                  key={label}
-                  className="muted"
-                  style={{
-                    fontSize: ".8rem"
-                  }}
-                >
+                <label key={label} className="profile-label">
                   {label}
-                  <div
-                    className="form-input"
-                    style={{
-                      marginTop: 6,
-                      opacity: .75
-                    }}
-                  >
-                    {value}
-                  </div>
+                  <div className="form-input read-only-input">{value}</div>
                 </label>
               ))}
             </div>
-
-            <button
-              className="btn btn-outline"
-              disabled
-              style={{
-                marginTop: 16,
-                opacity: .65
-              }}
-            >
-              <Save
-                size={15}
-                style={{
-                  marginRight: 7
-                }}
-              />
-              Profile Editing — Phase 2
-            </button>
           </div>
         </div>
 
-        <div
-          className="glass-panel"
-          style={{
-            padding: 32,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            textAlign: "center",
-            background: "linear-gradient(145deg, rgba(16, 185, 129, .08), var(--glass-bg))"
-          }}
-        >
-          <h2
-            style={{
-              fontSize: "1rem",
-              fontWeight: 700,
-              color: "var(--text-secondary)",
-              textTransform: "uppercase",
-              letterSpacing: 1,
-              marginBottom: 6
-            }}
-          >
-            Your Access Pass
-          </h2>
-
-          <p
-            className="muted"
-            style={{
-              fontSize: ".85rem",
-              marginBottom: 28
-            }}
-          >
-            Static visual preview
-          </p>
-
-          <div
-            style={{
-              background: "#fff",
-              padding: 20,
-              borderRadius: 16,
-              marginBottom: 20
-            }}
-          >
-            <QrCode size={160} color="#0f172a" />
-          </div>
-
-          <p
-            style={{
-              fontWeight: 700,
-              letterSpacing: 2,
-              fontSize: ".9rem"
-            }}
-          >
-            ID: FA-9823-XYZ
-          </p>
-
-          <div
-            style={{
-              width: "100%",
-              marginTop: 20,
-              padding: 14,
-              borderRadius: 10,
-              background: "rgba(16, 185, 129, .08)",
-              fontSize: ".82rem",
-              color: "var(--text-secondary)"
-            }}
-          >
-            City Nomad Monthly · 12 passes
-          </div>
+        <div className="glass-panel pass-panel">
+          <h2 className="panel-title mb-2">Scanner Kiosk</h2>
+          <p className="pass-subtitle">Verify user access passes.</p>
+          <button className="btn btn-primary qr-link-btn mt-4">
+            <QrCode size={20} className="mr-2" /> Launch Scanner
+          </button>
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 800px) {
-          div[style*="grid-template-columns:1fr 340px"] {
-            grid-template-columns: 1fr !important;
-          }
-          div[style*="grid-template-columns:1fr 1fr"] {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
-    </div>
+    </>
   );
 }
 

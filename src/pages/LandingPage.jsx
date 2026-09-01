@@ -66,12 +66,12 @@ export default function LandingPage() {
             One membership, infinite possibilities. Access premium gyms anywhere with a simple QR code scan.
           </p>
 
-          <div className="animate-fade-in delay-200" style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/memberships" className="btn btn-primary" style={{ padding: '14px 32px', fontSize: '1.05rem' }}>
+          <div className="animate-fade-in delay-200 hero-btn-group">
+            <Link to="/memberships" className="btn btn-primary">
               Start Your Journey <ArrowRight size={18} style={{ marginLeft: '8px' }} />
             </Link>
-            <Link to="/locations" className="btn btn-outline" style={{ padding: '14px 32px', fontSize: '1.05rem', borderColor: 'rgba(255,255,255,0.2)', color: '#fff' }}>
-              <MapPin size={16} style={{ marginRight: '8px' }} /> Find Locations
+            <Link to="/login" className="btn btn-outline" style={{ borderColor: 'rgba(255,255,255,0.2)', color: '#fff' }}>
+              Login to Account
             </Link>
           </div>
 

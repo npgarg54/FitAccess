@@ -1,149 +1,107 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { Dumbbell } from "lucide-react";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Dumbbell, User, ShieldCheck, Activity } from "lucide-react";
 
 export default function AuthPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    
+    // Simulate accounts
+    let role = null;
+    if (email === "user@test.com" && password === "password") {
+      role = "user";
+    } else if (email === "admin@test.com" && password === "password") {
+      role = "admin";
+    } else if (email === "owner@test.com" && password === "password") {
+      role = "owner";
+    }
+
+    if (role) {
+      localStorage.setItem("fitaccess_role", role);
+      navigate("/account");
+    } else {
+      setError("Invalid credentials. Try user@test.com, admin@test.com, or owner@test.com with password 'password'.");
+    }
+  };
+
+  const handleDemoLogin = (roleEmail) => {
+    setEmail(roleEmail);
+    setPassword("password");
+    setError("");
+  };
+
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "24px",
-        background: "radial-gradient(circle at center, rgba(0,255,136,0.1) 0%, var(--bg-primary) 50%)"
-      }}
-    >
-      <div
-        className="glass-panel animate-fade-in"
-        style={{
-          width: "100%",
-          maxWidth: "400px",
-          padding: "48px"
-        }}
-      >
-        <div
-          style={{
-            textAlign: "center",
-            marginBottom: "32px"
-          }}
-        >
-          <Link
-            to="/"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              fontWeight: "800",
-              fontSize: "1.5rem",
-              marginBottom: "24px"
-            }}
-          >
+    <div className="auth-page-container">
+      <div className="glass-panel animate-fade-in auth-panel" style={{ transform: "translateY(0)", transition: "transform 0.3s ease", ":hover": { transform: "translateY(-5px)" } }}>
+        <div className="auth-header">
+          <Link to="/" className="auth-logo">
             <Dumbbell className="text-accent" size={32} />
             <span>
               fit
               <span className="text-accent">Access</span>
             </span>
           </Link>
-
-          <h1
-            style={{
-              fontSize: "2rem",
-              marginBottom: "8px"
-            }}
-          >
-            Welcome to fitAccess
-          </h1>
-
-          <p
-            style={{
-              color: "var(--text-secondary)"
-            }}
-          >
-            Login UI preview — authentication will be integrated later.
-          </p>
+          <h1 className="auth-title">Welcome Back</h1>
+          <p className="auth-subtitle">Login to your fitAccess account.</p>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "16px"
-          }}
-        >
-          <label
-            style={{
-              fontSize: ".9rem",
-              color: "var(--text-secondary)"
-            }}
-          >
+        <form onSubmit={handleLogin} className="auth-form">
+          <label className="auth-label">
             Email
             <input
               type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              disabled
-              style={{
-                width: "100%",
-                marginTop: 8,
-                padding: "12px 16px",
-                borderRadius: "8px",
-                background: "rgba(0,0,0,.5)",
-                border: "1px solid var(--glass-border)",
-                color: "#fff",
-                outline: "none"
-              }}
+              className="auth-input"
+              style={{ transition: "all 0.2s ease" }}
+              required
             />
           </label>
 
-          <label
-            style={{
-              fontSize: ".9rem",
-              color: "var(--text-secondary)"
-            }}
-          >
+          <label className="auth-label">
             Password
             <input
               type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              disabled
-              style={{
-                width: "100%",
-                marginTop: 8,
-                padding: "12px 16px",
-                borderRadius: "8px",
-                background: "rgba(0,0,0,.5)",
-                border: "1px solid var(--glass-border)",
-                color: "#fff",
-                outline: "none"
-              }}
+              className="auth-input"
+              style={{ transition: "all 0.2s ease" }}
+              required
             />
           </label>
+          
+          {error && <p className="auth-error animate-fade-in">{error}</p>}
 
-          <button
-            className="btn btn-primary"
-            disabled
-            style={{
-              width: "100%",
-              marginTop: 8,
-              opacity: .65
-            }}
-          >
-            Login — Phase 2
+          <button type="submit" className="btn btn-primary auth-submit" style={{ transform: "scale(1)", transition: "transform 0.1s ease" }}>
+            Login
           </button>
-        </div>
+        </form>
 
-        <p
-          style={{
-            textAlign: "center",
-            marginTop: 24,
-            color: "var(--text-secondary)",
-            fontSize: ".82rem"
-          }}
-        >
-          This evaluation build contains UI only. No authentication, sessions or storage are active.
-        </p>
+        <div className="auth-demo-section">
+          <p className="auth-demo-text">Demo Accounts (Click to fill):</p>
+          <div className="auth-demo-buttons" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+            <button type="button" onClick={() => handleDemoLogin("user@test.com")} className="btn-demo" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '10px' }}>
+              <User size={18} className="text-accent" />
+              <span>User</span>
+            </button>
+            <button type="button" onClick={() => handleDemoLogin("owner@test.com")} className="btn-demo" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '10px' }}>
+              <Activity size={18} className="text-accent" />
+              <span>Owner</span>
+            </button>
+            <button type="button" onClick={() => handleDemoLogin("admin@test.com")} className="btn-demo" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '10px' }}>
+              <ShieldCheck size={18} className="text-accent" />
+              <span>Admin</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-
