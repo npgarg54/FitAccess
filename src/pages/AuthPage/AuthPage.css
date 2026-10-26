@@ -1,4 +1,7 @@
+/* AuthPage.css: styles used only by AuthPage.jsx. */
 
+/* app.css: Main application styling, shared component rules, and page layouts. */
+/* --- Auth Page --- */
 .auth-page-container {
   min-height: 100vh;
   display: flex;

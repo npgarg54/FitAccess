@@ -1,1 +1,12 @@
-.store-page .card-grid{align-items:stretch}.store-page article{display:flex;flex-direction:column}.store-page article>div:last-child{display:flex;flex-direction:column;flex:1}.store-page article .btn{margin-top:auto}.store-page img{display:block}.store-page .form-input{min-width:0}@media(max-width:640px){.store-page .filter-grid{grid-template-columns:minmax(0,1fr)!important}.store-page .store-hero-title{overflow-wrap:anywhere}}
+/* StorePage.css: styles used only by StorePage.jsx. */
+
+:root.light-theme .store-hero-title { color: #0f172a !important; }
+
+.store-hero-accent { color: var(--accent-primary); }
+
+:root.light-theme .store-hero-accent { color: #047857; }
+
+/* Store action uses the same FitAccess green primary treatment as day-pass booking. */
+.store-add-cart-btn { background: var(--accent-primary) !important; color: #06281d !important; border-color: var(--accent-primary) !important; }
+
+.store-add-cart-btn:hover { filter: brightness(1.06); }

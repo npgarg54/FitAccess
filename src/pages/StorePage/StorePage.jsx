@@ -1,9 +1,11 @@
+/* StorePage.jsx: Fitness product catalog and cart-add interactions. */
 import React, { useMemo, useState } from "react";
 import { ShoppingBag, Star, Search, SlidersHorizontal } from "lucide-react";
 import { INITIAL_PRODUCTS } from "../../data/mockData";
 import { useApp } from "../../context/AppContext";
 import "./StorePage.css";
 
+// Render available products and connect product actions to the shared cart.
 export default function StorePage() {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
@@ -28,14 +30,15 @@ export default function StorePage() {
   }, [category, search, sort]);
   return (
     <div
-      className="section-container"
+      className="section-container store-page"
       style={{ paddingTop: 55, paddingBottom: 80 }}
     >
       <div
         style={{
           padding: 30,
           borderRadius: 22,
-          background: "linear-gradient(135deg,#0f172a,#1e293b)",
+          background: "var(--store-hero-bg)",
+          color: "var(--text-primary)",
           border: "1px solid var(--glass-border)",
           marginBottom: 28,
           overflow: "hidden",
@@ -58,10 +61,12 @@ export default function StorePage() {
             fontSize: "clamp(2rem,4vw,3rem)",
             fontWeight: 800,
             marginBottom: 8,
+            color: "var(--text-primary)",
           }}
+          className="store-hero-title"
         >
           HIGH-GRADE FUEL{" "}
-          <span className="text-gradient">& ATHLETE APPAREL</span>
+          <span className="store-hero-accent">& ATHLETE APPAREL</span>
         </h1>
         <p className="muted" style={{ maxWidth: 650, fontSize: ".85rem" }}>
           Browse supplements, merchandise and accessories.
@@ -231,7 +236,7 @@ export default function StorePage() {
                   </span>
                 </div>
                 <button
-                  className="btn btn-primary"
+                  className="btn btn-primary store-add-cart-btn"
                   onClick={() => addToCart({ id: p.id, name: p.name, price: p.price, image: p.image })}
                   style={{ width: "100%", marginTop: 14 }}
                 >

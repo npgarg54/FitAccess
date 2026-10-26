@@ -29,9 +29,7 @@ export default function AccountPage() {
   const [section, setSection] = useState("overview");
   const navigate = useNavigate();
   const { user, logout } = useApp();
-  useEffect(() => { 
-    if (!user?.role) navigate("/login"); 
-  }, [navigate, user]);
+  useEffect(() => { if (!user?.role) navigate("/login"); }, [navigate, user]);
   if (!user?.role) return null;
   const owner = user.role === "owner";
   const sections = owner ? OWNER_SECTIONS : CUSTOMER_SECTIONS;
