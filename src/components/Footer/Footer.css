@@ -1,0 +1,5 @@
+/* Footer.css: styles used only by Footer.jsx. */
+
+:root.light-theme footer .footer-logo-text { color: #0f172a !important; }
+
+:root.light-theme footer .footer-logo-accent { color: #059669 !important; }
