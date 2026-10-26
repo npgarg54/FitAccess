@@ -1,5 +1,1 @@
-/* Application shell spacing */
-.page-wrapper {
-  padding-top: var(--nav-height);
-  flex: 1;
-}
+.app-shell{min-height:100vh;display:flex;flex-direction:column;background:var(--bg-primary);color:var(--text-primary)}.page-wrapper{padding-top:var(--nav-height, 72px);flex:1;min-width:0}
