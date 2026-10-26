@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Dumbbell, User, ShieldCheck, Activity } from "lucide-react";
+import { useApp } from "../../context/AppContext";
 
 export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const { login } = useApp();
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -22,7 +24,7 @@ export default function AuthPage() {
     }
 
     if (role) {
-      localStorage.setItem("fitaccess_role", role);
+      login(email, role === "owner" ? "Gym Owner" : role === "admin" ? "FitAccess Admin" : "FitAccess Member", role);
       navigate("/account");
     } else {
       setError("Invalid credentials. Try user@test.com, admin@test.com, or owner@test.com with password 'password'.");

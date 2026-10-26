@@ -6,19 +6,29 @@ import {
   CalendarDays,
   Search,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import { INITIAL_GYMS } from "../../data/mockData";
+import { useApp } from "../../context/AppContext";
+import { useNavigate } from "react-router-dom";
+import "./LocationsPage.css";
 
 export default function LocationsPage() {
   const [search, setSearch] = useState("");
   const [city, setCity] = useState("All Cities");
   const [type, setType] = useState("All Types");
   const [rating, setRating] = useState("Any Rating");
+  const [selectedGym, setSelectedGym] = useState(null);
+  const [bookingDate, setBookingDate] = useState(new Date().toISOString().slice(0, 10));
+  const [bookingSlot, setBookingSlot] = useState("06:00 AM - 08:00 AM");
+  const { user, ownerGyms, bookGymPass, setNotice } = useApp();
+  const navigate = useNavigate();
+  const gyms = [...INITIAL_GYMS, ...ownerGyms.filter((gym) => gym.status === "Published")];
 
-  const cities = ["All Cities", ...new Set(INITIAL_GYMS.map((g) => g.city))];
+  const cities = ["All Cities", ...new Set(gyms.map((g) => g.city).filter(Boolean))];
   const filteredGyms = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return INITIAL_GYMS.filter((g) => {
+    return gyms.filter((g) => {
       const matchesSearch =
         !q ||
         [g.name, g.city, g.area, g.address, ...g.amenities]
@@ -31,7 +41,7 @@ export default function LocationsPage() {
         rating === "Any Rating" || g.rating >= Number(rating);
       return matchesSearch && matchesCity && matchesType && matchesRating;
     });
-  }, [search, city, type, rating]);
+  }, [search, city, type, rating, ownerGyms]);
 
   return (
     <div
@@ -147,7 +157,7 @@ export default function LocationsPage() {
           <span className="muted" style={{ fontSize: ".78rem" }}>
             Showing{" "}
             <strong className="text-accent">{filteredGyms.length}</strong> of{" "}
-            {INITIAL_GYMS.length} fitness centers
+            {gyms.length} fitness centers
           </span>
           <button
             className="btn btn-outline"
@@ -308,24 +318,24 @@ export default function LocationsPage() {
                     </span>
                   ))}
                 </div>
-                <button
-                  className="btn btn-outline"
-                  disabled
-                  style={{
-                    background:"var(--accent-secondary)",
-                    width: "100%",
-                    marginTop: 18,
-                    padding: "10px 14px",
-                    fontSize: ".85rem",
-                    opacity: 0.65,
-                  }}
-                >
-                  <CalendarDays size={15} style={{ marginRight: 7 }} />
-                  Book Now
+                <button className="btn btn-primary" onClick={() => setSelectedGym(gym)} style={{ width: "100%", marginTop: 18, padding: "10px 14px", fontSize: ".85rem" }}>
+                  <CalendarDays size={15} style={{ marginRight: 7 }} /> Book Now
                 </button>
               </div>
             </article>
           ))}
+        </div>
+      )}
+      {selectedGym && (
+        <div className="booking-backdrop" onClick={() => setSelectedGym(null)}>
+          <section className="booking-modal glass-panel" role="dialog" aria-modal="true" aria-label="Book a gym day pass" onClick={(event) => event.stopPropagation()}>
+            <div className="booking-heading"><div><p className="text-accent booking-kicker">DAY PASS RESERVATION</p><h2>Book your workout</h2><p className="muted">{selectedGym.name} · {selectedGym.city}</p></div><button className="btn btn-outline booking-close" aria-label="Close booking" onClick={() => setSelectedGym(null)}><X size={18}/></button></div>
+            <p className="booking-price">₹{Number(selectedGym.pricePerDay || 0).toLocaleString("en-IN")} <span className="muted">per visit · uses a pass credit first if available</span></p>
+            <label className="booking-label">Workout date<input className="form-input" type="date" min={new Date().toISOString().slice(0,10)} value={bookingDate} onChange={(event) => setBookingDate(event.target.value)} required /></label>
+            <label className="booking-label">Preferred time slot<select className="form-input" value={bookingSlot} onChange={(event) => setBookingSlot(event.target.value)}><option>06:00 AM - 08:00 AM</option><option>08:00 AM - 10:00 AM</option><option>10:00 AM - 12:00 PM</option><option>12:00 PM - 02:00 PM</option><option>04:00 PM - 06:00 PM</option><option>06:00 PM - 08:00 PM</option><option>08:00 PM - 10:00 PM</option><option>Flexible (operating hours)</option></select></label>
+            <div className="booking-wallet"><span>Available pass credits</span><strong>{user?.passBalance || 0}</strong><span>Wallet balance</span><strong>₹{Number(user?.walletBalance || 0).toLocaleString("en-IN")}</strong></div>
+            <div className="booking-actions"><button className="btn btn-outline" onClick={() => setSelectedGym(null)}>Cancel</button><button className="btn btn-primary" onClick={() => { if (!user) { setNotice("Please sign in to book a gym pass"); setSelectedGym(null); navigate("/login"); return; } if (bookGymPass(selectedGym, bookingDate, bookingSlot)) setSelectedGym(null); }}>Confirm booking</button></div>
+          </section>
         </div>
       )}
     </div>

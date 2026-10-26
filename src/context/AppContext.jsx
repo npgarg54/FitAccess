@@ -96,12 +96,31 @@ export function AppProvider({ children }) {
   const removeOwnerGym = id => { setOwnerGyms(current => current.filter(gym => gym.id !== id)); setNotice("Gym listing removed"); };
   const publishMembership = plan => { setOwnerMemberships(current => [{ ...plan, id: `OWN-PLAN-${Date.now()}`, status: "Published", ownerEmail: user?.email }, ...current]); setNotice("Membership published"); };
   const removeOwnerMembership = id => { setOwnerMemberships(current => current.filter(plan => plan.id !== id)); setNotice("Membership removed"); };
-  const logout = () => { setUser(null); setCart([]); setSelectedPlan(null); setNotice("You have been signed out"); };
+  const login = (email, name, role) => {
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const inferredRole = role || (normalizedEmail.includes("owner") ? "owner" : normalizedEmail.includes("admin") ? "admin" : "user");
+    const accounts = readSaved("fitaccess_accounts", []);
+    const saved = accounts.find(account => String(account.email || "").toLowerCase() === normalizedEmail);
+    const nextUser = { ...(saved || {}), email: normalizedEmail, name: saved?.name || name || (inferredRole === "owner" ? "Gym Owner" : inferredRole === "admin" ? "FitAccess Admin" : "FitAccess Member"), role: inferredRole, walletBalance: Number(saved?.walletBalance ?? 1500), passBalance: Number(saved?.passBalance ?? 0), isLoggedIn: true };
+    setUser(nextUser);
+    localStorage.setItem("fitaccess_role", inferredRole);
+    setNotice("Signed in successfully");
+    return nextUser;
+  };
+  const register = (profile) => {
+    const email = String(profile.email || "").trim().toLowerCase();
+    const accounts = readSaved("fitaccess_accounts", []);
+    if (accounts.some(account => String(account.email || "").toLowerCase() === email)) { setNotice("An account with this email already exists"); return false; }
+    const account = { ...profile, email, role: profile.role || "user", walletBalance: 1500, passBalance: 0, isLoggedIn: true };
+    localStorage.setItem("fitaccess_accounts", JSON.stringify([...accounts, account]));
+    setUser(account); setNotice("Account created successfully"); return true;
+  };
+  const logout = () => { setUser(null); setCart([]); setSelectedPlan(null); localStorage.removeItem("fitaccess_role"); setNotice("You have been signed out"); };
   const value = {
     cart, setCart, cartOpen, setCartOpen, notice, setNotice, user, setUser, theme, setTheme,
     bookings, setBookings, attendance, setAttendance, orders, setOrders, reviews, setReviews,
     ownerGyms, setOwnerGyms, ownerMemberships, setOwnerMemberships, selectedPlan, setSelectedPlan,
-    addToCart, changeQuantity, removeFromCart, clearCart, checkoutCart, bookGymPass,
+    addToCart, changeQuantity, removeFromCart, clearCart, checkoutCart, bookGymPass, login, register, logout,
     publishGym, removeOwnerGym, publishMembership, removeOwnerMembership, logout,
     gyms: INITIAL_GYMS, products: INITIAL_PRODUCTS,
   };
