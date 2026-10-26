@@ -1,5 +1,8 @@
+/* LandingPage.jsx: Public homepage, feature highlights, and entry points into FitAccess. */
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useApp } from "../../context/AppContext";
+import "./LandingPage.css";
 import {
   ArrowRight, Star, Zap, Smartphone, Globe, Check,
   MapPin, ShoppingBag, QrCode, Shield, Clock, Users,
@@ -35,7 +38,9 @@ const inner = {
 };
 
 /* ── Component ─────────────────────────────────── */
+// Assemble the public marketing homepage from reusable content sections.
 export default function LandingPage() {
+  const { user } = useApp();
   return (
     <div>
 
@@ -49,7 +54,7 @@ export default function LandingPage() {
         position: 'relative', overflow: 'hidden',
         background: 'url(https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=1920) center/cover no-repeat',
       }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(160deg, rgba(15,23,42,0.85) 0%, rgba(15,23,42,0.7) 60%, rgba(16,185,129,0.12) 100%)' }} />
+        <div className="hero-overlay" style={{ position: 'absolute', inset: 0, background: 'var(--hero-overlay)' }} />
 
         <div style={{ position: 'relative', zIndex: 1, maxWidth: '900px' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: '24px', padding: '6px 16px', marginBottom: '28px', fontSize: '0.82rem', color: 'var(--accent-primary)', fontWeight: 600 }}>
@@ -57,12 +62,12 @@ export default function LandingPage() {
             500+ partner gyms · 3 countries
           </div>
 
-          <h1 className="animate-fade-in" style={{ fontSize: 'clamp(3rem, 7vw, 5.5rem)', fontWeight: 800, lineHeight: 1.05, color: '#fff', marginBottom: '24px' }}>
+          <h1 className="animate-fade-in hero-title" style={{ fontSize: 'clamp(3rem, 7vw, 5.5rem)', fontWeight: 800, lineHeight: 1.05, color: '#fff', marginBottom: '24px' }}>
             THE FUTURE OF<br />
             <span style={{ background: 'linear-gradient(90deg, #10b981, #34d399)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>FITNESS ACCESS.</span>
           </h1>
 
-          <p className="animate-fade-in delay-100" style={{ fontSize: '1.2rem', color: '#cbd5e1', maxWidth: '560px', margin: '0 auto 44px', lineHeight: 1.8 }}>
+          <p className="animate-fade-in delay-100 hero-subtitle" style={{ fontSize: '1.2rem', color: '#cbd5e1', maxWidth: '560px', margin: '0 auto 44px', lineHeight: 1.8 }}>
             One membership, infinite possibilities. Access premium gyms anywhere with a simple QR code scan.
           </p>
 
@@ -70,13 +75,13 @@ export default function LandingPage() {
             <Link to="/memberships" className="btn btn-primary">
               Start Your Journey <ArrowRight size={18} style={{ marginLeft: '8px' }} />
             </Link>
-            <Link to="/login" className="btn btn-outline" style={{ borderColor: 'rgba(255,255,255,0.2)', color: '#fff' }}>
+            {!user && <Link to="/login" className="btn btn-outline hero-secondary-btn" style={{ borderColor: 'rgba(255,255,255,0.2)', color: '#fff' }}>
               Login to Account
-            </Link>
+            </Link>}
           </div>
 
           {/* scroll hint */}
-          <div style={{ position: 'absolute', bottom: '-60px', left: '50%', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem' }}>
+          <div className="hero-scroll-hint" style={{ position: 'absolute', bottom: '-60px', left: '50%', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem' }}>
             <span>Scroll to explore</span>
             <ChevronDown size={18} style={{ animation: 'bounce 1.8s infinite' }} />
           </div>
@@ -379,6 +384,11 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
+          <div style={{ textAlign: 'center', marginTop: '40px' }}>
+            <Link to="/reviews" className="btn btn-outline" style={{ gap: '8px' }}>
+              Read All Verified Member Stories <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -424,7 +434,7 @@ export default function LandingPage() {
           13. FINAL CTA BANNER
       ══════════════════════════════════════ */}
       <section style={{ padding: '0 32px 96px 32px' }}>
-        <div style={{
+        <div className="home-final-cta" style={{
           ...inner,
           borderRadius: '24px', overflow: 'hidden', position: 'relative',
           background: 'linear-gradient(135deg, #0f172a 0%, #1e3a2f 50%, #0f172a 100%)',
@@ -437,10 +447,10 @@ export default function LandingPage() {
 
           <div style={{ position: 'relative', zIndex: 1 }}>
             <Award size={48} style={{ color: 'var(--accent-primary)', marginBottom: '20px' }} />
-            <h2 style={{ fontSize: 'clamp(2rem, 5vw, 3.2rem)', fontWeight: 800, marginBottom: '16px' }}>
+            <h2 className="home-final-cta-title" style={{ fontSize: 'clamp(2rem, 5vw, 3.2rem)', fontWeight: 800, marginBottom: '16px' }}>
               READY TO ELEVATE<br />YOUR FITNESS GAME?
             </h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', maxWidth: '500px', margin: '0 auto 40px', lineHeight: 1.8 }}>
+            <p className="home-final-cta-copy" style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', maxWidth: '500px', margin: '0 auto 40px', lineHeight: 1.8 }}>
               Join 50,000+ members who train anywhere, anytime with fitAccess.
             </p>
             <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>

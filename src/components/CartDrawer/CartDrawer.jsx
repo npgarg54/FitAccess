@@ -1,0 +1,25 @@
+/* CartDrawer.jsx: Cart drawer with item quantity controls and checkout. */
+import React from "react";
+import { Minus, Plus, Trash2, X, ShoppingBag, ArrowRight, Wallet } from "lucide-react";
+import { useApp } from "../../context/AppContext";
+import "./CartDrawer.css";
+
+// Render the slide-out cart and its checkout controls.
+export default function CartDrawer() {
+  const { cart, cartOpen, setCartOpen, changeQuantity, removeFromCart, checkoutCart, user, setNotice } = useApp();
+  const total = cart.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+  if (!cartOpen) return null;
+  return <div className="cart-backdrop" onClick={() => setCartOpen(false)}>
+    <aside className="cart-drawer" role="dialog" aria-modal="true" aria-label="Shopping cart" onClick={event => event.stopPropagation()}>
+      <div className="cart-header"><div style={{display:"flex",alignItems:"center",gap:10}}><ShoppingBag className="text-accent"/><div><h2 style={{margin:0}}>Your Cart</h2><p className="muted" style={{fontSize:12}}>{count} item{count===1?"":"s"}</p></div></div><button className="btn btn-outline" aria-label="Close cart" onClick={() => setCartOpen(false)}><X size={18}/></button></div>
+      <div className="cart-items">
+        {!cart.length ? <div className="cart-empty"><ShoppingBag size={44} className="text-accent"/><h3>Your cart is empty</h3><p className="muted">Add gear or supplements from the store.</p></div> : cart.map(item => <article className="cart-item" key={item.id}>
+          <img src={item.image} alt={item.name}/><div className="cart-item-info"><strong>{item.name}</strong><span className="text-accent">₹{Number(item.price).toLocaleString("en-IN")}</span><div className="cart-qty"><button aria-label={`Decrease ${item.name}`} onClick={() => changeQuantity(item.id,-1)}><Minus size={14}/></button><span>{item.quantity}</span><button aria-label={`Increase ${item.name}`} onClick={() => changeQuantity(item.id,1)}><Plus size={14}/></button><button className="remove-item" aria-label={`Remove ${item.name}`} onClick={() => removeFromCart(item.id)}><Trash2 size={14}/></button></div></div>
+        </article>)}
+      </div>
+      {cart.length > 0 && <div className="cart-summary"><div className="cart-total"><span>Order total</span><strong>₹{total.toLocaleString("en-IN")}</strong></div><div className="wallet-row"><span><Wallet size={15}/> FitAccess Wallet</span><strong>₹{(user?.walletBalance || 0).toLocaleString("en-IN")}</strong></div>{!user && <p className="cart-warning">Sign in to pay using your wallet.</p>}{user && user.walletBalance < total && <p className="cart-warning">Your wallet balance is too low for this order.</p>}<button className="btn btn-primary cart-checkout" onClick={() => user ? checkoutCart() : setNotice("Please sign in before checkout")}><span>Pay with Wallet</span><ArrowRight size={17}/></button><p className="muted" style={{fontSize:11,marginTop:9}}>Demo checkout only. No real payment is processed.</p></div>}
+    </aside>
+    <style>{`.cart-backdrop{position:fixed;inset:0;z-index:2000;background:rgba(2,6,23,.64);display:flex;justify-content:flex-end;backdrop-filter:blur(3px)}.cart-drawer{width:min(460px,100%);height:100%;display:flex;flex-direction:column;background:var(--bg-primary);color:var(--text-primary);border-left:1px solid var(--glass-border);box-shadow:0 0 40px #0004}.cart-header{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--glass-border)}.cart-header h2{font-size:1.15rem}.cart-items{padding:8px 22px;overflow:auto;flex:1}.cart-empty{min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}.cart-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--glass-border)}.cart-item img{width:82px;height:82px;object-fit:cover;border-radius:10px;background:var(--glass-bg)}.cart-item-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}.cart-item-info strong{font-size:.9rem;line-height:1.35}.cart-qty{display:flex;align-items:center;gap:10px;margin-top:3px}.cart-qty button{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--glass-border);border-radius:7px;background:var(--glass-bg);color:var(--text-primary)}.cart-qty .remove-item{margin-left:auto;color:var(--danger)}.cart-summary{padding:20px 22px;border-top:1px solid var(--glass-border);background:var(--glass-bg)}.cart-total,.wallet-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.cart-total{font-size:1rem;margin-bottom:13px}.cart-total strong{font-size:1.35rem;color:var(--accent-primary)}.wallet-row{font-size:.85rem;color:var(--text-secondary);padding:12px 0;border-top:1px solid var(--glass-border)}.wallet-row span{display:flex;align-items:center;gap:7px}.wallet-row strong{color:var(--text-primary)}.cart-checkout{width:100%;justify-content:center;margin-top:8px}.cart-warning{color:var(--danger);font-size:.78rem;margin:4px 0}.cart-header .btn{min-width:42px;padding:9px}`}</style>
+  </div>;
+}

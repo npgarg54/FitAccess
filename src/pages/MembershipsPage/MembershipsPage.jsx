@@ -1,10 +1,14 @@
+/* MembershipsPage.jsx: Customer membership selection and owner plan management. */
 import React from "react";
 import { Check } from "lucide-react";
+import { useApp } from "../../context/AppContext";
+import { Link } from "react-router-dom";
+import "./MembershipsPage.css";
 
 const plans = [
   {
     name: "Basic",
-    price: "$29",
+    price: "₹999",
     desc: "Perfect for beginners getting started.",
     perks: [
       "Access to Base Gyms",
@@ -16,7 +20,7 @@ const plans = [
   },
   {
     name: "Pro",
-    price: "$59",
+    price: "₹2,499",
     desc: "Our most popular plan for committed athletes.",
     perks: [
       "All Partner Gyms",
@@ -29,7 +33,7 @@ const plans = [
   },
   {
     name: "Elite",
-    price: "$99",
+    price: "₹6,499",
     desc: "Unlimited access, anywhere in the world.",
     perks: [
       "Worldwide Access",
@@ -42,7 +46,12 @@ const plans = [
   },
 ];
 
+// Display published membership options to customers and owner management tools to owners.
+// Choose the customer-facing plan catalog or the owner-facing plan tools.
 export default function MembershipsPage() {
+  const { choosePlan, user, ownerMemberships, removeOwnerMembership } = useApp();
+  const customerPlans = [...plans, ...ownerMemberships.filter(plan => plan.status === "Published").map(plan => ({ ...plan, price: `₹${plan.price}`, desc: plan.description, featured: false }))];
+  if (user?.role === "owner") return <div className="section-container owner-public-page"><p className="text-accent owner-page-kicker">OWNER WORKSPACE</p><h1 className="section-title">YOUR <span className="text-gradient">MEMBERSHIP PLANS</span></h1><p className="section-subtitle">Publish and maintain your own gym memberships. Customers use this page to choose plans; owners use it to manage their offers.</p><div className="owner-listing-actions"><Link className="btn btn-primary" to="/account">Manage memberships in account</Link></div><div className="owner-published-grid">{ownerMemberships.filter(plan => plan.ownerEmail === user.email).map(plan => <article className="glass-panel owner-published-card" key={plan.id}><span className="account-status-pill"><span/>{plan.status}</span><h3>{plan.name}</h3><strong>₹{plan.price}</strong><p>{plan.duration} · {plan.description}</p><p className="muted">{plan.perks.join(" · ")}</p><button className="btn btn-outline" onClick={() => removeOwnerMembership(plan.id)}>Remove plan</button></article>)}</div>{!ownerMemberships.some(plan => plan.ownerEmail === user.email) && <div className="glass-panel owner-empty-list"><h3>No memberships published yet</h3><p className="muted">Create your first plan from Account → Manage memberships.</p><Link className="btn btn-primary" to="/account">Open owner dashboard</Link></div>}</div>;
   return (
     <div>
       {/* Header */}
@@ -79,9 +88,9 @@ export default function MembershipsPage() {
             alignItems: "center",
           }}
         >
-          {plans.map((plan, i) => (
+          {customerPlans.map((plan, i) => (
             <div
-              key={i}
+              key={plan.id || plan.name}
               className="glass-panel hover-card animate-fade-in"
               style={{
                 padding: "40px 36px",
@@ -142,7 +151,7 @@ export default function MembershipsPage() {
                     fontWeight: "400",
                   }}
                 >
-                  /mo
+                  /{plan.duration === "Monthly" ? "mo" : (plan.duration || "mo")}
                 </span>
               </div>
               <ul
@@ -172,9 +181,8 @@ export default function MembershipsPage() {
                 ))}
               </ul>
               <button
-                className={
-                  plan.featured ? "btn btn-primary" : "btn btn-outline"
-                }
+                onClick={() => choosePlan({ name: plan.name, price: plan.price, desc: plan.desc, perks: plan.perks })}
+                className={plan.featured ? "btn btn-primary" : "btn btn-outline"}
                 style={{ width: "100%", padding: "14px" }}
               >
                 {plan.featured ? "Get Started — Pro" : `Choose ${plan.name}`}

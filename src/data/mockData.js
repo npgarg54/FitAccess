@@ -1,3 +1,4 @@
+/* mockData.js: Static sample data used by the gym locator, product store, and reviews. */
 export const INITIAL_GYMS = [
   {
     id: "gym-1",
@@ -270,11 +271,15 @@ export const INITIAL_REVIEWS = [
     city: "Mumbai & Delhi",
     rating: 5,
     date: "2 days ago",
+    title: "Game changer for frequent business travelers",
+    gym: "FitAccess Iron Hub (Bandra West)",
+    tag: "Multi-City Access",
     comment:
-      "FitAccess solved my biggest hassle. I travel 3 days a week between Mumbai & Delhi. I workout at Bandra on Monday and CP on Thursday without buying two separate memberships!",
+      "FitAccess solved my biggest hassle. I travel 3 days a week between Mumbai & Delhi. I workout at Bandra on Monday and CP on Thursday without buying two separate memberships! The transition is completely seamless.",
     avatar:
       "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80",
     verified: true,
+    helpfulCount: 38,
   },
   {
     id: "rev-2",
@@ -282,12 +287,16 @@ export const INITIAL_REVIEWS = [
     role: "Tech Lead",
     city: "Bengaluru",
     rating: 5,
-    date: "1 week ago",
+    date: "4 days ago",
+    title: "Lightning-fast QR entry & zero reception friction",
+    gym: "FitAccess Cyber Studio (Indiranagar)",
+    tag: "QR Speed",
     comment:
-      "The QR check-in feature at partner gyms is insanely fast. You tap, show the screen at the reception, and start lifting. Wallet deduction is crystal clear.",
+      "The QR check-in feature at partner gyms is insanely fast. You tap, show the screen at the reception, and start lifting. Wallet deduction is crystal clear with no hidden membership lock-ins.",
     avatar:
       "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
     verified: true,
+    helpfulCount: 27,
   },
   {
     id: "rev-3",
@@ -295,11 +304,100 @@ export const INITIAL_REVIEWS = [
     role: "Chartered Accountant",
     city: "Hyderabad",
     rating: 4,
-    date: "2 weeks ago",
+    date: "1 week ago",
+    title: "Great supplement store integration & quick delivery",
+    gym: "FitAccess High-Tech Arena (Hitec City)",
+    tag: "Store & Fuel",
     comment:
-      "Love the supplement store integration as well. Ordered the Pro Hydro Whey with my membership points and got it delivered in 48 hours.",
+      "Love the supplement store integration as well. Ordered the Pro Hydro Whey with my membership points and got it delivered in 48 hours. Gym facilities in Hitec city are pristine and modern.",
     avatar:
       "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=150&q=80",
     verified: true,
+    helpfulCount: 19,
+  },
+  {
+    id: "rev-4",
+    name: "Dr. Meera Nambiar",
+    role: "Sports Medicine Physician",
+    city: "Bengaluru",
+    rating: 5,
+    date: "1 week ago",
+    title: "Top-tier biomechanics & recovery pods",
+    gym: "Alpha Forge Partner (Koramangala)",
+    tag: "Equipment & Hygiene",
+    comment:
+      "As a sports doctor, I am extremely particular about equipment maintenance and biomechanics. The calibrated Eleiko plates and infrared recovery pods at Cyber Studio and Alpha Forge exceed international standards.",
+    avatar:
+      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80",
+    verified: true,
+    helpfulCount: 44,
+  },
+  {
+    id: "rev-5",
+    name: "Kabir Mehta",
+    role: "Product Designer",
+    city: "Delhi",
+    rating: 5,
+    date: "2 weeks ago",
+    title: "24/7 CP location saved my fitness consistency",
+    gym: "FitAccess Titan Zone (Connaught Place)",
+    tag: "Flagship Arena",
+    comment:
+      "Having 24/7 access at Titan Zone right by Connaught Place is unmatched. Late night sessions after client deadlines are calm, well-lit, and the Olympic lifting cages are always clean.",
+    avatar:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+    verified: true,
+    helpfulCount: 31,
+  },
+  {
+    id: "rev-6",
+    name: "Tanya Roy",
+    role: "CrossFit Coach & Athlete",
+    city: "Mumbai",
+    rating: 5,
+    date: "2 weeks ago",
+    title: "Unmatched functional fitness & sauna facilities",
+    gym: "Olympus Powerhouse Partner (Andheri East)",
+    tag: "CrossFit & Amenities",
+    comment:
+      "The turf tracks, rig attachments, and steam & sauna amenities at the partner gyms in Andheri and Bandra make double-day training sessions deeply rejuvenating. Absolute 10/10 recommendation.",
+    avatar:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+    verified: true,
+    helpfulCount: 23,
+  },
+  {
+    id: "rev-7",
+    name: "Arjun Kapoor",
+    role: "Investment Analyst",
+    city: "Mumbai",
+    rating: 4,
+    date: "3 weeks ago",
+    title: "Flex Day Passes give total financial freedom",
+    gym: "FitAccess Iron Hub (Bandra West)",
+    tag: "Day Passes",
+    comment:
+      "I used to waste ₹35,000 yearly on locked gym contracts that went unused during busy quarters. Buying day passes through the FitAccess wallet has saved me thousands while giving me better gyms.",
+    avatar:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
+    verified: true,
+    helpfulCount: 16,
+  },
+  {
+    id: "rev-8",
+    name: "Pooja Sundaram",
+    role: "Remote Architect",
+    city: "Hyderabad & Pune",
+    rating: 5,
+    date: "1 month ago",
+    title: "One single pass for my hybrid lifestyle",
+    gym: "FitAccess High-Tech Arena (Hitec City)",
+    tag: "Multi-City Access",
+    comment:
+      "Splitting my work time between design studios in Pune and Hyderabad was a fitness nightmare until FitAccess. Now my phone is my universal key. No sign-up fees, no awkward phone calls.",
+    avatar:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80",
+    verified: true,
+    helpfulCount: 35,
   },
 ];

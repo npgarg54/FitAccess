@@ -1,0 +1,30 @@
+/* Navbar.css: styles used only by Navbar.jsx. */
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-family: inherit;
+  font-weight: 500;
+  padding: 4px 0;
+  transition: color 0.2s;
+}
+
+.nav-btn:hover {
+  color: var(--accent-primary);
+}
+
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .desktop-only {
+      display: none !important;
+    }
+  .mobile-only {
+      display: flex;
+    }
+}

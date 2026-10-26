@@ -1,0 +1,12 @@
+/* StorePage.css: styles used only by StorePage.jsx. */
+
+:root.light-theme .store-hero-title { color: #0f172a !important; }
+
+.store-hero-accent { color: var(--accent-primary); }
+
+:root.light-theme .store-hero-accent { color: #047857; }
+
+/* Store action uses the same FitAccess green primary treatment as day-pass booking. */
+.store-add-cart-btn { background: var(--accent-primary) !important; color: #06281d !important; border-color: var(--accent-primary) !important; }
+
+.store-add-cart-btn:hover { filter: brightness(1.06); }

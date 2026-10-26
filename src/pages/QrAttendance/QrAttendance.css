@@ -1,0 +1,198 @@
+/* QrAttendance.css: styles used only by QrAttendance.jsx. */
+
+/* --- QR Attendance Page --- */
+.qr-page-container {
+  padding-top: 55px;
+  padding-bottom: 80px;
+}
+
+.qr-page-tag {
+  color: var(--accent-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.qr-page-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 5px 0 8px;
+}
+
+.qr-page-subtitle {
+  color: var(--text-secondary);
+  margin-bottom: 28px;
+}
+
+.qr-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .qr-grid {
+      grid-template-columns: 1fr !important;
+    }
+}
+
+.qr-main-panel {
+  padding: 28px;
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.qr-header-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid var(--glass-border);
+  padding-bottom: 18px;
+}
+
+.qr-gym-name {
+  margin: 8px 0 2px;
+  font-size: 1.25rem;
+}
+
+.qr-gym-loc {
+  font-size: 0.78rem;
+}
+
+.qr-header-right {
+  text-align: right;
+}
+
+.qr-id {
+  font-size: 0.72rem;
+}
+
+.qr-time {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.qr-display-box {
+  margin: 24px 0;
+  padding: 25px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.55);
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  min-height: 300px;
+  transition: all 0.3s ease;
+}
+
+.scan-success-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.scan-success-message h3 {
+  color: var(--accent-primary);
+  font-size: 1.5rem;
+}
+
+.qr-code-wrapper {
+  padding: 15px;
+  background: #fff;
+  border-radius: 16px;
+  border: 4px solid var(--accent-primary);
+}
+
+.qr-code-text {
+  font-family: monospace;
+  font-size: 0.75rem;
+}
+
+.qr-preview-label {
+  font-size: 0.75rem;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.qr-logs-panel {
+  padding: 22px;
+}
+
+.logs-title {
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.log-item {
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--glass-border);
+  font-size: 0.72rem;
+  margin-bottom: 12px;
+}
+
+.log-item-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.log-item-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.qr-code-wrapper {
+  position: relative;
+  overflow: hidden;
+}
+
+/* QR scanner contrast fixes: ensure gym titles, selected gym labels and native option menus remain legible in dark mode. */
+:root.dark-theme .qr-page-container .qr-gym-name,
+:root.dark-theme .qr-page-container .qr-header-info h2,
+:root.dark-theme .qr-page-container .qr-header-right .qr-id,
+:root.dark-theme .qr-page-container .qr-header-right .qr-time { color: #f8fafc; }
+
+:root.dark-theme .qr-page-container .qr-booking-select { color: #e2e8f0; }
+
+:root.dark-theme .qr-page-container .qr-booking-select select,
+:root.dark-theme .qr-page-container .qr-booking-select select:focus { color: #f8fafc; background-color: #111827; border-color: #475569; }
+
+:root.dark-theme .qr-page-container .qr-booking-select select option { color: #f8fafc; background-color: #111827; }
+
+:root.light-theme .qr-page-container .qr-booking-select select option { color: #0f172a; background-color: #ffffff; }
+
+/* Keep the QR pass artwork readable in both themes. The QR tile itself must
+   remain white, and the Lucide QR glyph must use dark ink even in dark mode. */
+.qr-page-container .qr-code-wrapper {
+  background: #ffffff !important;
+  border-color: var(--accent-primary);
+  color: #111827 !important;
+  isolation: isolate;
+}
+
+.qr-page-container .qr-code-wrapper > svg {
+  color: #111827 !important;
+  stroke: #111827 !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+:root.dark-theme .qr-page-container .qr-code-wrapper,
+:root.dark-theme .qr-page-container .qr-code-wrapper > svg {
+  color: #111827 !important;
+}
+
+:root.dark-theme .qr-page-container .qr-code-wrapper > svg {
+  stroke: #111827 !important;
+}
+
+.qr-page-container .qr-code-text {
+  color: var(--text-primary);
+}
