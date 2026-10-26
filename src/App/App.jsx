@@ -1,16 +1,16 @@
 import React from "react";
 import { Routes, Route } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
-import LandingPage from "../pages/LandingPage";
-import AuthPage from "../pages/AuthPage";
-import MembershipsPage from "../pages/MembershipsPage";
-import StorePage from "../pages/StorePage";
-import LocationsPage from "../pages/LocationsPage";
-import ReviewsPage from "../pages/ReviewsPage";
-import AccountPage from "../pages/AccountPage";
-import ProfileEditPage from "../pages/ProfileEditPage";
-import QrAttendance from "../pages/QrAttendance";
+import Navbar from "../components/Navbar/Navbar";
+import Footer from "../components/Footer/Footer";
+import LandingPage from "../pages/LandingPage/LandingPage";
+import AuthPage from "../pages/AuthPage/AuthPage";
+import MembershipsPage from "../pages/MembershipsPage/MembershipsPage";
+import StorePage from "../pages/StorePage/StorePage";
+import LocationsPage from "../pages/LocationsPage/LocationsPage";
+import ReviewsPage from "../pages/ReviewsPage/ReviewsPage";
+import AccountPage from "../pages/AccountPage/AccountPage";
+import ProfileEditPage from "../pages/ProfileEditPage/ProfileEditPage";
+import QrAttendance from "../pages/QrAttendance/QrAttendance";
 import "./App.css";
 
 export default function App() {
