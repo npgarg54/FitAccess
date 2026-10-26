@@ -1,10 +1,8 @@
-/* React/Vite entry point. */
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import "./styles/global.css";
-import "./styles/shared.css";
-import "./styles/unused.css";
+import "./index.css";
+import "./styles/design.css";
 import App from "./App/App.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -12,5 +10,5 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <App />
     </BrowserRouter>
-  </React.StrictMode>,
+  </React.StrictMode>
 );
