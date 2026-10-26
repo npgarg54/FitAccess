@@ -1,0 +1,131 @@
+/* NotFoundPage.css: styles used only by NotFoundPage.jsx. */
+
+/* -------------------------------------------------------------------------- */
+/* 404 / unknown URL page                                                      */
+/* -------------------------------------------------------------------------- */
+.not-found-page {
+  min-height: min(760px, calc(100vh - var(--nav-height)));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(36px, 6vw, 76px) 24px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.not-found-content {
+  width: min(100%, 860px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.not-found-art-wrap {
+  width: min(100%, 760px);
+  margin: -10px auto 8px;
+}
+
+.not-found-art {
+  width: 100%;
+  max-height: 330px;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: multiply;
+}
+
+:root.dark-theme .not-found-art {
+  mix-blend-mode: normal;
+  border-radius: 18px;
+}
+
+.not-found-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--accent-primary);
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.not-found-content h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 850;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+
+.not-found-description {
+  max-width: 590px;
+  margin: 18px auto 0;
+  color: var(--text-secondary);
+  font-size: clamp(.98rem, 2vw, 1.12rem);
+  line-height: 1.75;
+}
+
+.not-found-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+
+.not-found-home-button,
+.not-found-back-button {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 750;
+  transition: transform .18s ease, filter .18s ease, background .18s ease;
+}
+
+.not-found-home-button {
+  border: 1px solid var(--accent-primary);
+  background: var(--accent-primary);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, .2);
+}
+
+.not-found-back-button {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+}
+
+.not-found-home-button:hover,
+.not-found-back-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.not-found-help {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin: 24px 0 0;
+  color: var(--text-secondary);
+  font-size: .83rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .not-found-page { min-height: auto; padding: 38px 20px 48px; }
+  .not-found-art-wrap { margin: 0 auto 10px; }
+  .not-found-art { max-height: 220px; }
+  .not-found-actions { width: 100%; }
+  .not-found-home-button, .not-found-back-button { width: 100%; }
+  .not-found-help { align-items: flex-start; text-align: left; }
+}
