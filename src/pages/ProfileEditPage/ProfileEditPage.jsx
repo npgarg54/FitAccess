@@ -1,17 +1,22 @@
+/* ProfileEditPage.jsx: Profile editor with country-code phone validation. */
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { User, Mail, Phone, MapPin, Save, ArrowLeft } from "lucide-react";
+import { useApp } from "../../context/AppContext";
+import "./ProfileEditPage.css";
 
+// Edit the signed-in user's contact information with international phone validation.
 export default function ProfileEditPage() {
   const navigate = useNavigate();
   const [role, setRole] = useState(null);
+  const { user, saveProfile, setNotice } = useApp();
   
   // Simulated initial state
   const [profile, setProfile] = useState({
-    name: "Arjun Mehta",
-    phone: "+91 98765 43210",
-    email: "user@test.com",
-    city: "Mumbai"
+    name: user?.name || "Arjun Mehta",
+    phone: user?.phone || "+91 98765 43210",
+    email: user?.email || "user@test.com",
+    city: user?.city || "Mumbai"
   });
 
   useEffect(() => {
@@ -23,9 +28,13 @@ export default function ProfileEditPage() {
     }
   }, [navigate]);
 
+  // Stop the browser form submit, validate contact data, and persist the profile.
   const handleSave = (e) => {
     e.preventDefault();
-    // Simulate save
+    // Validate international phone format before saving contact details.
+    if (!/^\+[1-9]\d{7,14}$/.test(profile.phone.replace(/[\s()-]/g, ""))) { setNotice("Enter a valid phone number with country code, e.g. +91 98765 43210."); return; }
+    saveProfile({ ...profile, email: user.email });
+    setNotice("Profile saved on this device");
     navigate("/account");
   };
 
@@ -64,8 +73,8 @@ export default function ProfileEditPage() {
               <input
                 type="email"
                 className="premium-input"
-                value={profile.email}
-                onChange={e => setProfile({...profile, email: e.target.value})}
+                value={user?.email || profile.email}
+                disabled
                 required
               />
             </div>
@@ -79,6 +88,9 @@ export default function ProfileEditPage() {
                 <input
                   type="tel"
                   className="premium-input"
+                  placeholder="+91 98765 43210"
+                  pattern="\\+[1-9][0-9 ()-]{7,20}"
+                  title="Include country code, e.g. +91 98765 43210"
                   value={profile.phone}
                   onChange={e => setProfile({...profile, phone: e.target.value})}
                   required
