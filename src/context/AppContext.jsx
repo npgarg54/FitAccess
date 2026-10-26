@@ -121,7 +121,7 @@ export function AppProvider({ children }) {
     bookings, setBookings, attendance, setAttendance, orders, setOrders, reviews, setReviews,
     ownerGyms, setOwnerGyms, ownerMemberships, setOwnerMemberships, selectedPlan, setSelectedPlan,
     addToCart, changeQuantity, removeFromCart, clearCart, checkoutCart, bookGymPass, login, register, logout,
-    publishGym, removeOwnerGym, publishMembership, removeOwnerMembership, logout,
+    publishGym, removeOwnerGym, publishMembership, removeOwnerMembership,
     gyms: INITIAL_GYMS, products: INITIAL_PRODUCTS,
   };
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
