@@ -7,7 +7,7 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react";
-import { INITIAL_GYMS } from "../data/mockData";
+import { INITIAL_GYMS } from "../../data/mockData";
 
 export default function LocationsPage() {
   const [search, setSearch] = useState("");

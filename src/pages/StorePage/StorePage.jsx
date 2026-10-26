@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ShoppingBag, Star, Search, SlidersHorizontal } from "lucide-react";
-import { INITIAL_PRODUCTS } from "../data/mockData";
+import { INITIAL_PRODUCTS } from "../../data/mockData";
 
 export default function StorePage() {
   const [category, setCategory] = useState("All");
