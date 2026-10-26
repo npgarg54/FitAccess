@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { INITIAL_GYMS, INITIAL_PRODUCTS } from '../../data/mockData';
 import {
   ArrowRight, Star, Zap, Smartphone, Globe, Check,
   MapPin, ShoppingBag, QrCode, Shield, Clock, Users,
@@ -256,20 +257,16 @@ export default function LandingPage() {
         <div style={inner}>
           <SectionHeader tag="Gym Locator" title={<>FIND A GYM <span className="text-gradient">NEAR YOU</span></>} subtitle="Over 500 partner gyms. You are never more than a few minutes away." />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', marginBottom: '40px' }}>
-            {[
-              { name: 'fitAccess Central HQ', address: '123 Fitness Ave, City Center', hours: 'Open 24/7',    img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=600' },
-              { name: 'Iron District Gym',     address: '45 Muscle Blvd, Industrial',  hours: '5 AM – 11 PM', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&q=80&w=600' },
-              { name: 'Downtown Flex Studio',  address: '789 Business Rd, Downtown',   hours: '6 AM – 10 PM', img: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&q=80&w=600' },
-            ].map((gym, i) => (
+            {INITIAL_GYMS.slice(0, 3).map((gym, i) => (
               <div key={i} className="glass-panel hover-card" style={{ overflow: 'hidden' }}>
-                <div style={{ height: '180px', background: `url(${gym.img}) center/cover no-repeat` }} />
+                <div style={{ height: '180px', background: `url(${gym.image}) center/cover no-repeat` }} />
                 <div style={{ padding: '20px 22px' }}>
                   <h3 style={{ fontWeight: 700, marginBottom: '8px' }}>{gym.name}</h3>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '4px' }}>
                     <MapPin size={14} style={{ color: 'var(--accent-primary)' }} />{gym.address}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-                    <Clock size={14} style={{ color: 'var(--accent-primary)' }} />{gym.hours}
+                    <Clock size={14} style={{ color: 'var(--accent-primary)' }} />{gym.timing}
                   </div>
                 </div>
               </div>
@@ -322,19 +319,14 @@ export default function LandingPage() {
         <div style={inner}>
           <SectionHeader tag="Shop" title={<>PRO <span className="text-gradient">GEAR</span></>} subtitle="Premium supplements, apparel and accessories to fuel your performance." />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '24px', marginBottom: '40px' }}>
-            {[
-              { name: 'Whey Protein Isolate',      price: '$45', category: 'Supplement', img: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&q=80&w=500' },
-              { name: 'fitAccess Performance Tee', price: '$35', category: 'Apparel',    img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&q=80&w=500' },
-              { name: 'Pre-Workout Blast',         price: '$30', category: 'Supplement', img: 'https://images.unsplash.com/photo-1579722820308-d74e571900a9?auto=format&fit=crop&q=80&w=500' },
-              { name: 'Powerlifting Belt',         price: '$55', category: 'Accessories',img: 'https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&q=80&w=500' },
-            ].map((item, i) => (
+            {INITIAL_PRODUCTS.slice(0, 4).map((item, i) => (
               <div key={i} className="glass-panel hover-card" style={{ overflow: 'hidden' }}>
-                <div style={{ height: '200px', background: `url(${item.img}) center/cover` }} />
+                <div style={{ height: '200px', background: `url(${item.image}) center/cover` }} />
                 <div style={{ padding: '18px 20px' }}>
                   <span style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '1.5px', color: 'var(--accent-primary)', background: 'rgba(16,185,129,0.1)', padding: '2px 8px', borderRadius: '12px' }}>{item.category.toUpperCase()}</span>
                   <h3 style={{ fontWeight: 600, margin: '8px 0 12px', fontSize: '1rem' }}>{item.name}</h3>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontWeight: 800, fontSize: '1.2rem' }}>{item.price}</span>
+                    <span style={{ fontWeight: 800, fontSize: '1.2rem' }}>₹{item.price.toLocaleString('en-IN')}</span>
                     <button style={{ background: 'var(--accent-primary)', border: 'none', color: '#fff', width: 36, height: 36, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                       <ShoppingBag size={16} />
                     </button>
