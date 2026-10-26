@@ -1,223 +1,121 @@
+/* AccountPage.jsx: Customer dashboard and gym-owner workspace with account-scoped records. */
 import React, { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { QrCode, Activity, MapPin, TrendingUp, Calendar, Wallet, Save, Users, LogOut, DollarSign, Dumbbell, ShieldCheck, Settings } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Activity, CalendarDays, ChevronRight, CircleUserRound, CreditCard, Dumbbell, LayoutDashboard, LogOut, MapPin, Package, QrCode, Settings, ShieldCheck, Wallet, Building2, History, ClipboardList } from "lucide-react";
+import { useApp } from "../../context/AppContext";
+import "./AccountPage.css";
 
+const CUSTOMER_SECTIONS = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "orders", label: "My orders", icon: Package },
+  { id: "transactions", label: "Transaction history", icon: History },
+  { id: "bookings", label: "Gym bookings", icon: CalendarDays },
+  { id: "wallet", label: "Wallet & passes", icon: Wallet },
+  { id: "profile", label: "Profile settings", icon: Settings },
+  { id: "payments", label: "Payment methods", icon: CreditCard },
+  { id: "addresses", label: "Saved addresses", icon: MapPin },
+];
+const OWNER_SECTIONS = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "checkins", label: "Attendance register", icon: ClipboardList },
+  { id: "gyms", label: "Manage gyms", icon: Building2 },
+  { id: "memberships", label: "Manage memberships", icon: CreditCard },
+  { id: "gym", label: "Gym profile", icon: Building2 },
+  { id: "profile", label: "Account settings", icon: Settings },
+];
+
+// Select the correct customer or owner dashboard and redirect signed-out visitors to login.
 export default function AccountPage() {
-  const [role, setRole] = useState(null);
+  const [section, setSection] = useState("overview");
   const navigate = useNavigate();
+  const { user, logout } = useApp();
+  useEffect(() => { 
+    if (!user?.role) navigate("/login"); 
+  }, [navigate, user]);
+  if (!user?.role) return null;
+  const owner = user.role === "owner";
+  const sections = owner ? OWNER_SECTIONS : CUSTOMER_SECTIONS;
+  const active = sections.find(item => item.id === section) || sections[0];
+  // Clear the active session and return the visitor to the login page.
+  const signOut = () => { logout(); navigate("/login"); };
 
-  useEffect(() => {
-    const storedRole = localStorage.getItem("fitaccess_role");
-    if (!storedRole) {
-      navigate("/login");
-    } else {
-      setRole(storedRole);
-    }
-  }, [navigate]);
+  return <div className="account-page-container account-shell">
+    <header className="account-header-bar account-header-redesign">
+      <div><p className="account-preview-tag">{owner ? "GYM OWNER PORTAL" : "YOUR FITACCESS SPACE"}</p><h1 className="account-title">{owner ? (user.name || "Iron Temple Gym") : `Welcome back, ${(user.name || "Member").split(" ")[0]}`}</h1><p className="account-welcome-copy">{owner ? "Manage your gym operations and member access." : "Your membership, orders and fitness activity in one place."}</p></div>
+      <button onClick={signOut} className="btn btn-outline logout-btn"><LogOut size={16} /> Sign out</button>
+    </header>
 
-  const handleLogout = () => {
-    localStorage.removeItem("fitaccess_role");
-    navigate("/login");
-  };
+    <div className="account-layout-redesign">
+      <aside className="account-sidebar glass-panel">
+        <div className="account-identity"><div className="account-avatar">{owner ? <Building2 size={23} /> : <CircleUserRound size={24} />}</div><div><strong>{user.name}</strong><span>{owner ? "Gym owner" : "FitAccess member"}</span></div></div>
+        <div className="account-nav-label">ACCOUNT MENU</div>
+        <nav className="account-section-nav" aria-label="Account sections">{sections.map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setSection(item.id)} className={section === item.id ? "account-nav-item active" : "account-nav-item"}><Icon size={17} /><span>{item.label}</span><ChevronRight size={15} className="account-nav-chevron" /></button>; })}</nav>
+        {!owner && <div className="account-sidebar-help"><Dumbbell size={18} /><strong>Ready to train?</strong><span>Find your next gym session.</span><Link to="/locations">Explore gyms <ChevronRight size={14} /></Link></div>}
+      </aside>
 
-  if (!role) return null;
-
-  return (
-    <div className="account-page-container">
-      <div className="account-header-bar">
-        <div>
-          <p className="account-preview-tag">ACCOUNT DASHBOARD</p>
-          <h1 className="account-title">
-            {role === "user" ? "Arjun Mehta" : role === "admin" ? "System Admin" : "Iron Temple Gym"}
-          </h1>
-        </div>
-        <button onClick={handleLogout} className="btn btn-outline logout-btn">
-          <LogOut size={16} /> Logout
-        </button>
-      </div>
-
-      {role === "user" && <UserDashboard />}
-      {role === "admin" && <AdminDashboard />}
-      {role === "owner" && <OwnerDashboard />}
+      <main className="account-main-content">
+        <div className="account-content-heading"><div><span className="account-preview-tag">ACCOUNT / {active.label.toUpperCase()}</span><h2>{active.label}</h2></div>{section === "overview" && <span className="account-status-pill"><span /> Account active</span>}</div>
+        {owner ? <OwnerSection section={section} user={user} /> : <CustomerSection section={section} user={user} />}
+      </main>
     </div>
-  );
+  </div>;
 }
 
-function UserDashboard() {
-  const profile = {
-    name: "Arjun Mehta",
-    phone: "+91 98765 43210",
-    email: "user@test.com",
-    city: "Mumbai"
-  };
-
-  return (
-    <>
-      <div className="stats-grid">
-        {[
-          { icon: <TrendingUp size={22} />, label: "Workouts This Month", value: 13 },
-          { icon: <MapPin size={22} />, label: "Gyms Visited", value: 3 },
-          { icon: <Activity size={22} />, label: "Active Streak", value: "4d" },
-          { icon: <Calendar size={22} />, label: "Classes Booked", value: 1 }
-        ].map((s, i) => (
-          <div key={i} className="glass-panel stat-card">
-            <div className="stat-icon-wrapper">{s.icon}</div>
-            <div>
-              <div className="stat-label">{s.label}</div>
-              <div className="stat-value">{s.value}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="dashboard-grid">
-        <div className="dashboard-main-col">
-          <div className="glass-panel dashboard-panel">
-            <div className="panel-header-row">
-              <h2 className="panel-title">Active Membership</h2>
-              <span className="badge-active">ACTIVE</span>
-            </div>
-            <div className="membership-details">
-              <div>
-                <h3 className="membership-name">City Nomad Monthly</h3>
-                <p className="membership-validity">Valid until 30 June 2026</p>
-              </div>
-              <div className="membership-price">
-                <Wallet size={22} color="var(--accent-primary)" />
-                <strong>₹1,500</strong>
-              </div>
-            </div>
-          </div>
-
-          <div className="glass-panel dashboard-panel">
-            <h2 className="panel-title">Profile Summary</h2>
-            
-            <div className="profile-grid">
-              <label className="profile-label">
-                Full Name
-                <div className="form-input read-only-input">{profile.name}</div>
-              </label>
-              <label className="profile-label">
-                Phone
-                <div className="form-input read-only-input">{profile.phone}</div>
-              </label>
-              <label className="profile-label">
-                Email
-                <div className="form-input read-only-input">{profile.email}</div>
-              </label>
-              <label className="profile-label">
-                City
-                <div className="form-input read-only-input">{profile.city}</div>
-              </label>
-            </div>
-            
-            <Link to="/profile-edit" className="btn btn-outline edit-btn" style={{ display: 'inline-flex', marginTop: '16px' }}>
-              <Settings size={15} /> Edit Profile Details
-            </Link>
-          </div>
-        </div>
-
-        <div className="glass-panel pass-panel">
-          <h2 className="panel-title mb-2">Your Access Pass</h2>
-          <p className="pass-subtitle">Ready for your next workout?</p>
-          
-          <Link to="/scan-pass" className="btn btn-primary qr-link-btn">
-            <QrCode size={20} className="mr-2" /> Show QR Code
-          </Link>
-
-          <p className="pass-id">ID: FA-9823-XYZ</p>
-          <div className="pass-info-box">City Nomad Monthly · 12 passes</div>
-        </div>
-      </div>
-    </>
-  );
+// Render customer-only account panels using records filtered to this account email.
+function CustomerSection({ section, user }) {
+  const { selectedPlan, cart, orders, transactions, bookings: allBookings, attendance: allAttendance, topUpWallet, saveProfile, savePaymentMethods, saveAddresses, setNotice } = useApp();
+  // Personal activity is filtered by the signed-in email so a fresh account never inherits another user's history.
+  const bookings = allBookings.filter(item => item.memberEmail === user.email);
+  const attendance = allAttendance.filter(item => item.memberEmail === user.email);
+  const userOrders = orders.filter(item => item.userEmail === user.email);
+  const userTransactions = transactions.filter(item => item.userEmail === user.email);
+  const [name, setName] = useState(user.name || "");
+  const [phone, setPhone] = useState(user.phone || "");
+  const [city, setCity] = useState(user.city || "");
+  const [age, setAge] = useState(user.age || "");
+  const [paymentMethods, setPaymentMethods] = useState(user.savedPaymentMethods || []);
+  const [addresses, setAddresses] = useState(user.savedAddresses || []);
+  const [paymentDraft, setPaymentDraft] = useState({ label: "", last4: "", expiry: "" });
+  const [addressDraft, setAddressDraft] = useState({ label: "Home", line: "", city: "", pincode: "" });
+  useEffect(() => { setName(user.name || ""); setPhone(user.phone || ""); setCity(user.city || ""); setAge(user.age || ""); setPaymentMethods(user.savedPaymentMethods || []); setAddresses(user.savedAddresses || []); }, [user]);
+  if (section === "overview") return <>
+    <div className="account-stats-row"><Stat label="Wallet balance" value={`₹${(user.walletBalance || 0).toLocaleString("en-IN")}`} icon={<Wallet size={19} />} /><Stat label="Pass credits" value={user.passBalance || 0} icon={<QrCode size={19} />} /><Stat label="Orders" value={userOrders.length} icon={<Package size={19} />} /><Stat label="Gym bookings" value={bookings.length} icon={<CalendarDays size={19} />} /></div>
+    <div className="account-content-grid"><section className="glass-panel account-content-card"><div className="account-card-title"><div><span className="account-card-kicker">MEMBERSHIP</span><h3>{selectedPlan?.name || user.activePlan || "No active membership"}</h3></div><span className="account-status-pill"><span /> {selectedPlan || user.activePlan ? "Active" : "Explore plans"}</span></div><p className="muted">{selectedPlan || user.activePlan ? "Your membership and pass credits are linked to your FitAccess account." : "Choose a membership to unlock pass credits and member benefits."}</p><Link to="/memberships" className="btn btn-primary account-card-action">{selectedPlan || user.activePlan ? "Manage membership" : "Explore memberships"}</Link></section>
+    <section className="glass-panel account-content-card"><div className="account-card-title"><div><span className="account-card-kicker">QUICK ACTIONS</span><h3>Keep moving</h3></div><Activity size={20} className="text-accent" /></div><div className="account-quick-links"><Link to="/locations"><MapPin size={17} /> Find a gym <ChevronRight size={15} /></Link><Link to="/scan-pass"><QrCode size={17} /> View access pass <ChevronRight size={15} /></Link><Link to="/store"><Package size={17} /> Shop fitness gear <ChevronRight size={15} /></Link></div></section></div>
+    <section className="glass-panel account-content-card"><div className="account-card-title"><div><span className="account-card-kicker">RECENT ACTIVITY</span><h3>Latest transactions</h3></div><button className="account-text-button" onClick={() => setNotice("Open Transaction history from the account menu to see all activity.")}>View all</button></div><TransactionList items={userTransactions.slice(0, 3)} /></section>
+  </>;
+  if (section === "orders") return <section className="glass-panel account-content-card"><div className="account-card-title"><div><span className="account-card-kicker">STORE</span><h3>My orders</h3></div><Link to="/store" className="btn btn-outline">Continue shopping</Link></div>{userOrders.length ? <div className="account-list">{userOrders.map(order => <div className="account-list-row" key={order.id}><div className="account-list-icon"><Package size={19} /></div><div className="account-list-main"><strong>{order.id}</strong><span>{order.items.map(item => `${item.name} × ${item.quantity}`).join(", ")}</span><small>{order.date}</small></div><div className="account-list-end"><strong>₹{order.total.toLocaleString("en-IN")}</strong><span className="account-status-pill"><span /> {order.status}</span></div></div>)}</div> : <EmptyState icon={<Package size={24} />} title="No orders yet" text="Your completed store purchases will appear here." action={<Link to="/store" className="btn btn-primary">Browse store</Link>} />}</section>;
+  if (section === "transactions") return <section className="glass-panel account-content-card"><div className="account-card-title"><div><span className="account-card-kicker">WALLET ACTIVITY</span><h3>Transaction history</h3></div></div><TransactionList items={userTransactions} /></section>;
+  if (section === "bookings") return <section className="glass-panel account-content-card"><div className="account-card-title"><div><span className="account-card-kicker">YOUR SESSIONS</span><h3>Gym bookings</h3></div><Link to="/locations" className="btn btn-primary">Book a gym</Link></div>{bookings.length ? <div className="account-list">{bookings.map(booking => <div className="account-list-row" key={booking.id}><div className="account-list-icon"><CalendarDays size={19} /></div><div className="account-list-main"><strong>{booking.gymName}</strong><span>{booking.city} · {booking.date} · {booking.slot}</span><small>Booking ID: {booking.id}</small></div><div className="account-list-end"><span className="account-status-pill"><span /> {booking.status}</span><strong>{booking.price ? `₹${booking.price}` : "Pass credit"}</strong></div></div>)}</div> : <EmptyState icon={<CalendarDays size={24} />} title="No bookings yet" text="Your booked gym sessions will appear here." action={<Link to="/locations" className="btn btn-primary">Explore gyms</Link>} />}{attendance.length > 0 && <p className="muted account-extra-note">You have {attendance.length} recorded check-in{attendance.length === 1 ? "" : "s"}.</p>}</section>;
+  if (section === "wallet") return <section className="glass-panel account-content-card"><span className="account-card-kicker">FITACCESS WALLET</span><div className="wallet-balance-panel"><div><span>Available balance</span><strong>₹{(user.walletBalance || 0).toLocaleString("en-IN")}</strong><small>{user.passBalance || 0} pass credits available</small></div><Wallet size={34} /></div><p className="muted">This is a demo wallet. No real money is transferred.</p><div className="account-wallet-actions"><button className="btn btn-primary" onClick={() => topUpWallet(500)}>Add ₹500</button><button className="btn btn-outline" onClick={() => topUpWallet(1000)}>Add ₹1,000</button><Link to="/memberships" className="btn btn-outline">Get pass credits</Link></div></section>;
+  if (section === "payments") return <section className="glass-panel account-content-card"><span className="account-card-kicker">CHECKOUT PREFERENCES</span><h3>Saved payment methods</h3><p className="muted">Demo-only saved payment labels. Never enter or store full card numbers here.</p><form className="account-profile-form" onSubmit={event => { event.preventDefault(); if (!paymentDraft.label.trim() || !/^\d{4}$/.test(paymentDraft.last4)) { setNotice("Add a payment label and exactly the last 4 digits"); return; } const next = [...paymentMethods, { ...paymentDraft, id: `PAY-${Date.now()}` }]; setPaymentMethods(next); savePaymentMethods(next); setPaymentDraft({ label: "", last4: "", expiry: "" }); }}><label>Payment label<input className="form-input" value={paymentDraft.label} onChange={e => setPaymentDraft({ ...paymentDraft, label: e.target.value })} placeholder="Visa debit card" required /></label><label>Last 4 digits only<input className="form-input" value={paymentDraft.last4} maxLength="4" inputMode="numeric" onChange={e => setPaymentDraft({ ...paymentDraft, last4: e.target.value.replace(/\D/g, "") })} placeholder="1234" required /></label><label>Expiry (optional)<input className="form-input" value={paymentDraft.expiry} onChange={e => setPaymentDraft({ ...paymentDraft, expiry: e.target.value })} placeholder="MM/YY" /></label><button className="btn btn-primary" type="submit">Save payment method</button></form><div className="account-list">{paymentMethods.map(item => <div className="account-list-row" key={item.id}><div className="account-list-icon"><CreditCard size={19}/></div><div className="account-list-main"><strong>{item.label}</strong><span>•••• {item.last4}</span><small>{item.expiry || "Expiry not provided"}</small></div><button className="btn btn-outline btn-small" onClick={() => { const next = paymentMethods.filter(method => method.id !== item.id); setPaymentMethods(next); savePaymentMethods(next); }}>Remove</button></div>)}</div>{!paymentMethods.length && <p className="muted account-extra-note">No payment methods saved yet.</p>}</section>;
+  if (section === "addresses") return <section className="glass-panel account-content-card"><span className="account-card-kicker">DELIVERY DETAILS</span><h3>Saved addresses</h3><form className="account-profile-form" onSubmit={event => { event.preventDefault(); const next = [...addresses, { ...addressDraft, id: `ADDR-${Date.now()}` }]; setAddresses(next); saveAddresses(next); setAddressDraft({ label: "Home", line: "", city: "", pincode: "" }); }}><label>Address label<input className="form-input" value={addressDraft.label} onChange={e => setAddressDraft({ ...addressDraft, label: e.target.value })} required /></label><label>Street / full address<input className="form-input" value={addressDraft.line} onChange={e => setAddressDraft({ ...addressDraft, line: e.target.value })} required /></label><label>City<input className="form-input" value={addressDraft.city} onChange={e => setAddressDraft({ ...addressDraft, city: e.target.value })} required /></label><label>PIN code<input className="form-input" inputMode="numeric" maxLength="6" value={addressDraft.pincode} onChange={e => setAddressDraft({ ...addressDraft, pincode: e.target.value.replace(/\D/g, "") })} required /></label><button className="btn btn-primary" type="submit">Save address</button></form><div className="account-list">{addresses.map(item => <div className="account-list-row" key={item.id}><div className="account-list-icon"><MapPin size={19}/></div><div className="account-list-main"><strong>{item.label}</strong><span>{item.line}</span><small>{item.city} · {item.pincode}</small></div><button className="btn btn-outline btn-small" onClick={() => { const next = addresses.filter(address => address.id !== item.id); setAddresses(next); saveAddresses(next); }}>Remove</button></div>)}</div>{!addresses.length && <p className="muted account-extra-note">Add an address to keep your delivery details handy.</p>}</section>;
+  if (section === "profile") return <section className="glass-panel account-content-card"><span className="account-card-kicker">PERSONAL DETAILS</span><h3 className="account-section-title">Profile settings</h3><form className="account-profile-form" onSubmit={event => { event.preventDefault(); if (!/^\+[1-9]\d{7,14}$/.test(phone.replace(/[\s()-]/g, ""))) { setNotice("Enter a valid phone number with country code, e.g. +91 98765 43210."); return; } saveProfile({ name, phone, city, age: age === "" ? "" : Number(age) }); }}><label>Full name<input className="form-input" value={name} onChange={event => setName(event.target.value)} required /></label><label>Email address<input className="form-input" value={user.email || ""} disabled /></label><label>Phone number<input className="form-input" type="tel" value={phone} onChange={event => setPhone(event.target.value)} placeholder="+91 98765 43210" pattern="\\+[1-9][0-9 ()-]{7,20}" title="Include country code, e.g. +91 98765 43210" required /></label><label>Age<input className="form-input" type="number" min="13" max="100" value={age} onChange={event => setAge(event.target.value)} /></label><label>City<input className="form-input" value={city} onChange={event => setCity(event.target.value)} /></label><button className="btn btn-primary" type="submit">Save changes</button><Link className="btn btn-outline" to="/profile-edit">More profile options</Link></form></section>;
+  return null;
 }
 
-function AdminDashboard() {
-  return (
-    <>
-      <div className="stats-grid">
-        {[
-          { icon: <Users size={22} />, label: "Total Users", value: "1,245" },
-          { icon: <Dumbbell size={22} />, label: "Partner Gyms", value: "48" },
-          { icon: <DollarSign size={22} />, label: "MRR", value: "₹4.5L" },
-          { icon: <ShieldCheck size={22} />, label: "Active Issues", value: "2" }
-        ].map((s, i) => (
-          <div key={i} className="glass-panel stat-card">
-            <div className="stat-icon-wrapper">{s.icon}</div>
-            <div>
-              <div className="stat-label">{s.label}</div>
-              <div className="stat-value">{s.value}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="glass-panel dashboard-panel mb-4">
-        <h2 className="panel-title">System Overview</h2>
-        <p className="muted-text">Welcome to the FitAccess Administration portal. Here you can manage users, gyms, and view platform analytics.</p>
-        <div className="admin-actions">
-          <button className="btn btn-primary mr-2 mt-4">Manage Users</button>
-          <button className="btn btn-outline mr-2 mt-4">Manage Gyms</button>
-          <button className="btn btn-outline mt-4">View Reports</button>
-        </div>
-      </div>
-    </>
-  );
+// Render owner tools using only gyms, requests, and attendance associated with this owner.
+function OwnerSection({ section, user }) {
+  const { bookings, attendance, ownerGyms, ownerMemberships, publishGym, removeOwnerGym, publishMembership, removeOwnerMembership, setNotice } = useApp();
+  const ownedGymIds = ownerGyms.filter(gym => gym.ownerEmail === user.email).map(gym => gym.id);
+  const ownerAttendance = attendance.filter(item => item.ownerEmail === user.email && ownedGymIds.includes(item.gymId));
+  const ownerBookings = bookings.filter(item => item.ownerEmail === user.email && ownedGymIds.includes(item.gymId));
+  const [gymDraft, setGymDraft] = useState({ name: "", city: user.city || "", address: "", type: "Strength & Conditioning", pricePerDay: "299", amenities: "Weights, Locker room", ownershipType: "Partnered", companyCode: "" });
+  const [planDraft, setPlanDraft] = useState({ name: "", price: "", duration: "Monthly", description: "", perks: "Gym floor access, QR entry" });
+  const ownedGyms = ownerGyms.filter(item => item.ownerEmail === user.email);
+  const ownedPlans = ownerMemberships.filter(item => item.ownerEmail === user.email);
+  if (section === "overview") return <><div className="account-stats-row"><Stat label="Published gyms" value={ownedGyms.length} icon={<Building2 size={19}/>} /><Stat label="Membership plans" value={ownedPlans.length} icon={<CreditCard size={19}/>} /><Stat label="Present today / recorded" value={ownerAttendance.length} icon={<ClipboardList size={19}/>} /><Stat label="Bookings" value={ownerBookings.length} icon={<CalendarDays size={19}/>} /></div><div className="account-content-grid"><section className="glass-panel account-content-card"><span className="account-card-kicker">GYM OPERATIONS</span><h3>Welcome, {user.name}</h3><p className="muted">Publish your gym locations and membership offers, then review attendance records from member QR scans.</p><button className="btn btn-primary account-card-action" onClick={() => setNotice("Use Manage gyms or Manage memberships in the sidebar to publish listings.")}>View owner tools</button></section><section className="glass-panel account-content-card"><span className="account-card-kicker">QUICK LINKS</span><h3>Owner tools</h3><div className="account-quick-links"><Link to="/scan-pass"><QrCode size={17}/> Open demo scanner <ChevronRight size={15}/></Link><Link to="/locations"><MapPin size={17}/> Public gym listings <ChevronRight size={15}/></Link><Link to="/memberships"><CreditCard size={17}/> Public membership page <ChevronRight size={15}/></Link></div></section></div></>;
+  if (section === "checkins") return <section className="glass-panel account-content-card"><span className="account-card-kicker">LIVE DEMO REGISTER</span><h3>Attendance register</h3><p className="muted">This register only shows check-ins for your published demo gyms. Customers book and display their pass. Only you can simulate the scan for bookings belonging to your own published gyms.</p><Link to="/scan-pass" className="btn btn-primary account-card-action"><QrCode size={17}/> Open QR scanner</Link><div className="account-list">{ownerAttendance.length ? ownerAttendance.map(item => <div className="account-list-row" key={item.id}><div className="account-list-icon"><ClipboardList size={19}/></div><div className="account-list-main"><strong>{item.memberName || "FitAccess Member"}</strong><span>{item.memberEmail || "Member account"} · {item.gymName}</span><small>{item.timestamp} · Booking {item.bookingId || "—"}</small></div><span className="account-status-pill"><span/>{item.status || "Present"}</span></div>) : <EmptyState icon={<ClipboardList size={24}/>} title="No scanned users yet" text="When you verify a customer pass for one of your own gyms, the check-in appears here."/>}</div><h3 className="account-section-title">Bookings and check-in status</h3><div className="account-list">{ownerBookings.length ? ownerBookings.map(item => <div className="account-list-row" key={item.id}><div className="account-list-icon"><CalendarDays size={19}/></div><div className="account-list-main"><strong>{item.gymName}</strong><span>{item.date} · {item.slot}</span><small>{item.id}</small></div><span className="account-status-pill"><span/>{item.status}</span></div>) : <p className="muted">No bookings have been made in this demo yet.</p>}</div></section>;
+  if (section === "gyms") return <section className="glass-panel account-content-card"><span className="account-card-kicker">PUBLISH YOUR LOCATIONS</span><h3>Manage gyms</h3><p className="muted">Create public listings for gyms that you operate. These are demo listings saved in this browser.</p><form className="account-profile-form" onSubmit={event => { event.preventDefault(); if (gymDraft.ownershipType === "Company-owned" && !gymDraft.companyCode.trim()) { setNotice("Enter the company code for a company-owned gym."); return; } publishGym({ ...gymDraft, pricePerDay: Number(gymDraft.pricePerDay), amenities: gymDraft.amenities.split(",").map(x => x.trim()).filter(Boolean) }); setGymDraft({ name: "", city: user.city || "", address: "", type: "Strength & Conditioning", pricePerDay: "299", amenities: "Weights, Locker room", ownershipType: "Partnered", companyCode: "" }); }}><label>Gym name<input className="form-input" value={gymDraft.name} onChange={e => setGymDraft({ ...gymDraft, name: e.target.value })} required/></label><label>City<input className="form-input" value={gymDraft.city} onChange={e => setGymDraft({ ...gymDraft, city: e.target.value })} required/></label><label>Full address<input className="form-input" value={gymDraft.address} onChange={e => setGymDraft({ ...gymDraft, address: e.target.value })} required/></label><label>Gym type<input className="form-input" value={gymDraft.type} onChange={e => setGymDraft({ ...gymDraft, type: e.target.value })} required/></label><label>Ownership type<select className="form-input" value={gymDraft.ownershipType} onChange={e => setGymDraft({ ...gymDraft, ownershipType: e.target.value, companyCode: e.target.value === "Company-owned" ? gymDraft.companyCode : "" })}><option>Partnered</option><option>Company-owned</option></select></label>{gymDraft.ownershipType === "Company-owned" && <label>Company code<input className="form-input" value={gymDraft.companyCode} onChange={e => setGymDraft({ ...gymDraft, companyCode: e.target.value })} required placeholder="Enter company code" /></label>}<label>Day-pass price (₹)<input className="form-input" type="number" min="0" value={gymDraft.pricePerDay} onChange={e => setGymDraft({ ...gymDraft, pricePerDay: e.target.value })} required/></label><label>Amenities (comma separated)<input className="form-input" value={gymDraft.amenities} onChange={e => setGymDraft({ ...gymDraft, amenities: e.target.value })}/></label><button className="btn btn-primary" type="submit">Publish gym</button></form><div className="account-list">{ownedGyms.map(gym => <div className="account-list-row" key={gym.id}><div className="account-list-icon"><Building2 size={19}/></div><div className="account-list-main"><strong>{gym.name}</strong><span>{gym.city} · ₹{gym.pricePerDay}/day</span><small>{gym.address} · {gym.status} · {gym.ownershipType || "Partnered"}{gym.ownershipType === "Company-owned" ? ` · Code: ${gym.companyCode}` : ""}</small></div><button className="btn btn-outline btn-small" onClick={() => removeOwnerGym(gym.id)}>Remove</button></div>)}</div>{!ownedGyms.length && <p className="muted account-extra-note">No gym listings published yet.</p>}</section>;
+  if (section === "memberships") return <section className="glass-panel account-content-card"><span className="account-card-kicker">PUBLISH YOUR OFFERS</span><h3>Manage memberships</h3><p className="muted">Create plans customers can discover. Payments and publishing are simulated locally in this Phase 2 version.</p><form className="account-profile-form" onSubmit={event => { event.preventDefault(); publishMembership({ ...planDraft, price: Number(planDraft.price), perks: planDraft.perks.split(",").map(x => x.trim()).filter(Boolean) }); setPlanDraft({ name: "", price: "", duration: "Monthly", description: "", perks: "Gym floor access, QR entry" }); }}><label>Membership name<input className="form-input" value={planDraft.name} onChange={e => setPlanDraft({ ...planDraft, name: e.target.value })} required/></label><label>Price (₹)<input className="form-input" type="number" min="1" value={planDraft.price} onChange={e => setPlanDraft({ ...planDraft, price: e.target.value })} required/></label><label>Duration<select className="form-input" value={planDraft.duration} onChange={e => setPlanDraft({ ...planDraft, duration: e.target.value })}><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></label><label>Description<input className="form-input" value={planDraft.description} onChange={e => setPlanDraft({ ...planDraft, description: e.target.value })} required/></label><label>Plan perks (comma separated)<input className="form-input" value={planDraft.perks} onChange={e => setPlanDraft({ ...planDraft, perks: e.target.value })}/></label><button className="btn btn-primary" type="submit">Publish membership</button></form><div className="account-list">{ownedPlans.map(plan => <div className="account-list-row" key={plan.id}><div className="account-list-icon"><CreditCard size={19}/></div><div className="account-list-main"><strong>{plan.name} · ₹{plan.price}</strong><span>{plan.duration} · {plan.description}</span><small>{plan.perks.join(", ")} · {plan.status}</small></div><button className="btn btn-outline btn-small" onClick={() => removeOwnerMembership(plan.id)}>Remove</button></div>)}</div>{!ownedPlans.length && <p className="muted account-extra-note">No membership plans published yet.</p>}</section>;
+  if (section === "gym") return <section className="glass-panel account-content-card"><span className="account-card-kicker">BUSINESS PROFILE</span><h3>Gym profile</h3><div className="account-profile-readonly"><span>Owner / gym name<strong>{user.name || "Gym owner"}</strong></span><span>Owner email<strong>{user.email}</strong></span><span>City<strong>{user.city || "Not provided"}</strong></span><span>Verification status<strong className="text-accent">Demo verified</strong></span></div></section>;
+  if (section === "profile") return <section className="glass-panel account-content-card"><span className="account-card-kicker">OWNER ACCOUNT</span><h3>Account settings</h3><div className="account-profile-readonly"><span>Account type<strong>Gym owner</strong></span><span>Email<strong>{user.email}</strong></span><span>Phone<strong>{user.phone || "Not provided"}</strong></span><span>Access<strong>Owner demo portal</strong></span></div><p className="muted account-extra-note">Owner listings and attendance are saved locally. Real authentication and shared publishing require the Phase 3 backend.</p></section>;
+  return null;
 }
 
-function OwnerDashboard() {
-  return (
-    <>
-      <div className="stats-grid">
-        {[
-          { icon: <Activity size={22} />, label: "Check-ins Today", value: "142" },
-          { icon: <Users size={22} />, label: "Active Members", value: "89" },
-          { icon: <DollarSign size={22} />, label: "Revenue (MTD)", value: "₹85K" },
-          { icon: <Calendar size={22} />, label: "Upcoming Classes", value: "4" }
-        ].map((s, i) => (
-          <div key={i} className="glass-panel stat-card">
-            <div className="stat-icon-wrapper">{s.icon}</div>
-            <div>
-              <div className="stat-label">{s.label}</div>
-              <div className="stat-value">{s.value}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="dashboard-grid">
-        <div className="dashboard-main-col">
-          <div className="glass-panel dashboard-panel">
-            <div className="panel-header-row">
-              <h2 className="panel-title">Gym Profile: Iron Temple</h2>
-              <span className="badge-active">VERIFIED</span>
-            </div>
-            <div className="profile-grid mt-4">
-              {[
-                ["Manager", "Rajesh Kumar"],
-                ["Location", "Andheri West, Mumbai"],
-                ["Email", "owner@test.com"],
-                ["Status", "Open (closes at 11PM)"]
-              ].map(([label, value]) => (
-                <label key={label} className="profile-label">
-                  {label}
-                  <div className="form-input read-only-input">{value}</div>
-                </label>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="glass-panel pass-panel">
-          <h2 className="panel-title mb-2">Scanner Kiosk</h2>
-          <p className="pass-subtitle">Verify user access passes.</p>
-          <button className="btn btn-primary qr-link-btn mt-4">
-            <QrCode size={20} className="mr-2" /> Launch Scanner
-          </button>
-        </div>
-      </div>
-    </>
-  );
-}
-
+// Reusable compact metric tile for customer and owner dashboards.
+function Stat({ label, value, icon }) { return <div className="glass-panel account-stat-card"><span className="account-stat-icon">{icon}</span><span className="account-stat-label">{label}</span><strong>{value}</strong></div>; }
+// Reusable placeholder shown when a section has no records yet.
+function EmptyState({ icon, title, text, action }) { return <div className="account-empty-state"><span>{icon}</span><h4>{title}</h4><p>{text}</p>{action}</div>; }
+// Render a consistent list of transaction records supplied by the active account.
+function TransactionList({ items }) { return items.length ? <div className="account-list">{items.map(item => <div className="account-list-row" key={item.id}><div className="account-list-icon"><CreditCard size={19} /></div><div className="account-list-main"><strong>{item.description}</strong><span>{item.type}</span><small>{item.date}</small></div><div className="account-list-end"><strong>{item.type.toLowerCase().includes("top-up") ? "+" : "−"}₹{item.amount.toLocaleString("en-IN")}</strong><span className="account-transaction-status">{item.status}</span></div></div>)}</div> : <EmptyState icon={<History size={24} />} title="No transactions yet" text="Wallet top-ups, memberships and purchases will show up here." />; }
