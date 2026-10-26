@@ -1,11 +1,15 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Dumbbell, Sun, Moon, MapPin, ShoppingBag, CreditCard, QrCode, Star, Menu, X } from "lucide-react";
+import { useApp } from "../../context/AppContext";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { cart, setCartOpen, theme, setTheme } = useApp();
+  const cartCount = cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
+  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
   const links = [
     ["/", "Home", Dumbbell],
@@ -22,7 +26,6 @@ export default function Navbar() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const inert = (e) => e.preventDefault();
   const goHomeTop = () => { setMobileOpen(false); navigate("/"); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   return (
@@ -48,13 +51,13 @@ export default function Navbar() {
         </nav>
 
         <div className="desktop-only" style={{display:"flex",alignItems:"center",gap:8}}>
-          <button aria-label="Theme toggle (static for Phase 1)" onClick={inert} title="Theme switch will be enabled in a later phase"
+          <button aria-label="Toggle color theme" onClick={toggleTheme} title="Toggle light/dark theme"
             style={{background:"transparent",border:"none",color:"var(--text-secondary)",padding:8}}>
-            <Moon size={19}/>
+            {theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}
           </button>
-          <button aria-label="Cart (static for Phase 1)" onClick={inert} title="Cart will be enabled in a later phase"
+          <button aria-label={`Open cart, ${cartCount} items`} onClick={() => setCartOpen(true)} title="Open cart"
             style={{position:"relative",background:"transparent",border:"none",color:"var(--text-secondary)",padding:8}}>
-            <ShoppingBag size={19}/>
+            <ShoppingBag size={19}/>{cartCount > 0 && <span className="nav-cart-count">{cartCount}</span>}
           </button>
           <button onClick={()=>go("/account")} style={{display:"flex",alignItems:"center",gap:8,padding:"7px 11px",border:"1px solid var(--glass-border)",borderRadius:999,background:"var(--glass-bg)",color:"var(--text-primary)"}}>
             {localStorage.getItem("fitaccess_role") ? (
@@ -76,8 +79,8 @@ export default function Navbar() {
         </div>
 
         <div className="mobile-only" style={{alignItems:"center",gap:5}}>
-          <button onClick={inert} aria-label="Theme toggle (static)" style={{background:"transparent",border:"none",color:"var(--text-secondary)",padding:7}}><Moon size={19}/></button>
-          <button onClick={inert} aria-label="Cart (static)" style={{background:"transparent",border:"none",color:"var(--text-secondary)",padding:7}}><ShoppingBag size={19}/></button>
+          <button onClick={toggleTheme} aria-label="Toggle color theme" style={{background:"transparent",border:"none",color:"var(--text-secondary)",padding:7}}>{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button>
+          <button onClick={() => { setCartOpen(true); setMobileOpen(false); }} aria-label={`Open cart, ${cartCount} items`} style={{background:"transparent",border:"none",color:"var(--text-secondary)",padding:7}}><ShoppingBag size={19}/>{cartCount > 0 && <span className="nav-cart-count">{cartCount}</span>}</button>
           <button onClick={()=>setMobileOpen(!mobileOpen)} style={{background:"transparent",border:"none",color:"var(--text-primary)",padding:7}}>{mobileOpen?<X size={24}/>:<Menu size={24}/>}</button>
         </div>
       </div>

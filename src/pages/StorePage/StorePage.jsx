@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from "react";
 import { ShoppingBag, Star, Search, SlidersHorizontal } from "lucide-react";
-import { INITIAL_PRODUCTS } from "../data/mockData";
+import { INITIAL_PRODUCTS } from "../../data/mockData";
+import { useApp } from "../../context/AppContext";
+import "./StorePage.css";
 
 export default function StorePage() {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("Featured");
+  const { addToCart } = useApp();
   const categories = ["All", "Supplements", "Merchandise", "Accessories"];
   const products = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -228,10 +231,9 @@ export default function StorePage() {
                   </span>
                 </div>
                 <button
-                  className="btn btn-outline"
-                  disabled
-                  style={{ width: "100%", marginTop: 14, opacity: 0.65 }}
-                  title="Cart functionality will be enabled later"
+                  className="btn btn-primary"
+                  onClick={() => addToCart({ id: p.id, name: p.name, price: p.price, image: p.image })}
+                  style={{ width: "100%", marginTop: 14 }}
                 >
                   <ShoppingBag size={15} style={{ marginRight: 7 }} />
                   Add to Cart

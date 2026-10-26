@@ -1,6 +1,6 @@
 import React from "react";
 import { Star, ShieldCheck, CheckCircle2 } from "lucide-react";
-import { INITIAL_REVIEWS } from "../data/mockData";
+import { INITIAL_REVIEWS } from "../../data/mockData";
 
 export default function ReviewsPage() {
   return (
