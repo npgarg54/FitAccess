@@ -1,4 +1,5 @@
 /* global.css: design tokens, theme variables, base elements, fonts and keyframes. */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap");
 
 @keyframes pulse {
   0% { opacity: 1; }
@@ -17,11 +18,6 @@
 }
 
 /* index.css: Global reset, base typography, and root-level styles. */
-@tailwind base;
-
-@tailwind components;
-
-@tailwind utilities;
 
 @layer base {
   html {
@@ -43,7 +39,6 @@
 }
 
 /* design.css: Design tokens, colors, spacing, and reusable visual primitives. */
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap");
 
 :root {
   --bg-primary: #1e293b;
@@ -54,7 +49,7 @@
   --accent-secondary: #34d399;
   --glass-bg: rgba(255, 255, 255, 0.055);
   --glass-border: rgba(255, 255, 255, 0.11);
-  --max-width: 1200px;
+  --max-width: 1440px;
   --nav-height: 80px;
   --danger: #f87171;
 }

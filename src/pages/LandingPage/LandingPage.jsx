@@ -7,7 +7,7 @@ import {
   ArrowRight, Star, Zap, Smartphone, Globe, Check,
   MapPin, ShoppingBag, QrCode, Shield, Clock, Users,
   TrendingUp, Award, Dumbbell, Heart, Coffee, ChevronDown,
-  Play, Wifi, Bike, PersonStanding
+  Wifi, Bike
 } from 'lucide-react';
 
 /* ── tiny helpers ──────────────────────────────── */
@@ -33,7 +33,7 @@ const sec = (bg) => ({
 });
 
 const inner = {
-  maxWidth: '1200px',
+  maxWidth: 'var(--max-width)',
   margin: '0 auto',
 };
 
@@ -194,9 +194,9 @@ export default function LandingPage() {
           <SectionHeader tag="Pricing" title={<>CHOOSE YOUR <span className="text-gradient">TIER</span></>} subtitle="Flexible plans designed for every kind of athlete. No hidden fees, cancel anytime." />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '28px', alignItems: 'center' }}>
             {[
-              { name: 'Basic', price: '$29', desc: 'For those getting started.', perks: ['Access to Base Gyms', 'Standard Equipment', 'Locker Room Access', 'Mobile QR Pass'], featured: false },
-              { name: 'Pro',   price: '$59', desc: 'Our most popular plan.',     perks: ['All Partner Gyms', 'Premium Equipment', 'Sauna & Steam Room', '1 Guest Pass / Month', 'Priority Support'], featured: true },
-              { name: 'Elite', price: '$99', desc: 'For the serious athlete.',   perks: ['Worldwide Gym Access', 'PT Matching Service', 'Recovery & Ice Lounge', 'Unlimited Guests', 'Dedicated Manager'], featured: false },
+              { name: 'Basic', price: '₹999',   desc: 'For those getting started.', perks: ['Access to Base Gyms', 'Standard Equipment', 'Locker Room Access', 'Mobile QR Pass'], featured: false },
+              { name: 'Pro',   price: '₹2,499', desc: 'Our most popular plan.',     perks: ['All Partner Gyms', 'Premium Equipment', 'Sauna & Steam Room', '1 Guest Pass / Month', 'Priority Support'], featured: true },
+              { name: 'Elite', price: '₹6,499', desc: 'For the serious athlete.',   perks: ['Worldwide Gym Access', 'PT Matching Service', 'Recovery & Ice Lounge', 'Unlimited Guests', 'Dedicated Manager'], featured: false },
             ].map((plan, i) => (
               <div key={i} className="glass-panel hover-card" style={{
                 padding: '40px 36px', display: 'flex', flexDirection: 'column',
@@ -289,7 +289,7 @@ export default function LandingPage() {
       {/* ══════════════════════════════════════
           8. QR ACCESS FEATURE CALLOUT
       ══════════════════════════════════════ */}
-      <section style={{ ...sec('var(--bg-secondary)'), padding: '0' }}>
+      <section style={sec('var(--bg-secondary)')}>
         <div style={{
           ...inner,
           display: 'grid', gridTemplateColumns: '1fr 1fr',
@@ -326,19 +326,19 @@ export default function LandingPage() {
       <section id="store" style={sec()}>
         <div style={inner}>
           <SectionHeader tag="Shop" title={<>PRO <span className="text-gradient">GEAR</span></>} subtitle="Premium supplements, apparel and accessories to fuel your performance." />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '24px', marginBottom: '40px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px', marginBottom: '40px' }}>
             {[
-              { name: 'Whey Protein Isolate',      price: '$45', category: 'Supplement', img: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&q=80&w=500' },
-              { name: 'fitAccess Performance Tee', price: '$35', category: 'Apparel',    img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&q=80&w=500' },
-              { name: 'Pre-Workout Blast',         price: '$30', category: 'Supplement', img: 'https://images.unsplash.com/photo-1579722820308-d74e571900a9?auto=format&fit=crop&q=80&w=500' },
-              { name: 'Powerlifting Belt',         price: '$55', category: 'Accessories',img: 'https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&q=80&w=500' },
+              { name: 'FitAccess Pro Hydro Whey (2kg)',        price: '₹4,299', category: 'Supplements', img: 'https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?auto=format&fit=crop&w=600&q=80' },
+              { name: 'FitAccess Oversized Drop-Cut Tee',      price: '₹899',   category: 'Merchandise', img: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80' },
+              { name: 'Volcanic Pre-Workout Energy (300g)',    price: '₹1,699', category: 'Supplements', img: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&w=600&q=80' },
+              { name: 'FitAccess Tactical Gym Duffle Bag',     price: '₹1,799', category: 'Merchandise', img: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80' },
             ].map((item, i) => (
-              <div key={i} className="glass-panel hover-card" style={{ overflow: 'hidden' }}>
+              <div key={i} className="glass-panel hover-card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                 <div style={{ height: '200px', background: `url(${item.img}) center/cover` }} />
-                <div style={{ padding: '18px 20px' }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '1.5px', color: 'var(--accent-primary)', background: 'rgba(16,185,129,0.1)', padding: '2px 8px', borderRadius: '12px' }}>{item.category.toUpperCase()}</span>
+                <div style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <span style={{ alignSelf: 'flex-start', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '1.5px', color: 'var(--accent-primary)', background: 'rgba(16,185,129,0.1)', padding: '2px 8px', borderRadius: '12px' }}>{item.category.toUpperCase()}</span>
                   <h3 style={{ fontWeight: 600, margin: '8px 0 12px', fontSize: '1rem' }}>{item.name}</h3>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
                     <span style={{ fontWeight: 800, fontSize: '1.2rem' }}>{item.price}</span>
                     <button style={{ background: 'var(--accent-primary)', border: 'none', color: '#fff', width: 36, height: 36, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                       <ShoppingBag size={16} />

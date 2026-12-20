@@ -1,7 +1,7 @@
 /* AccountPage.jsx: Customer dashboard and gym-owner workspace with account-scoped records. */
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Activity, CalendarDays, ChevronRight, CircleUserRound, CreditCard, Dumbbell, LayoutDashboard, LogOut, MapPin, Package, QrCode, Settings, ShieldCheck, Wallet, Building2, History, ClipboardList } from "lucide-react";
+import { Activity, CalendarDays, ChevronRight, CircleUserRound, CreditCard, Dumbbell, LayoutDashboard, LogOut, MapPin, Package, QrCode, Settings, Wallet, Building2, History, ClipboardList } from "lucide-react";
 import { useApp } from "../../context/AppContext";
 import "./AccountPage.css";
 
@@ -61,7 +61,7 @@ export default function AccountPage() {
 
 // Render customer-only account panels using records filtered to this account email.
 function CustomerSection({ section, user }) {
-  const { selectedPlan, cart, orders, transactions, bookings: allBookings, attendance: allAttendance, topUpWallet, saveProfile, savePaymentMethods, saveAddresses, setNotice } = useApp();
+  const { selectedPlan, orders, transactions, bookings: allBookings, attendance: allAttendance, topUpWallet, saveProfile, savePaymentMethods, saveAddresses, setNotice } = useApp();
   // Personal activity is filtered by the signed-in email so a fresh account never inherits another user's history.
   const bookings = allBookings.filter(item => item.memberEmail === user.email);
   const attendance = allAttendance.filter(item => item.memberEmail === user.email);
@@ -94,8 +94,11 @@ function CustomerSection({ section, user }) {
 
 // Render owner tools using only gyms, requests, and attendance associated with this owner.
 function OwnerSection({ section, user }) {
-  const { bookings, attendance, ownerGyms, ownerMemberships, publishGym, removeOwnerGym, publishMembership, removeOwnerMembership, setNotice } = useApp();
-  const ownedGymIds = ownerGyms.filter(gym => gym.ownerEmail === user.email).map(gym => gym.id);
+  const { bookings, attendance, gyms, ownerGyms, ownerMemberships, publishGym, removeOwnerGym, publishMembership, removeOwnerMembership, setNotice } = useApp();
+  const ownedGymIds = [
+    ...ownerGyms.filter(gym => gym.ownerEmail === user.email).map(gym => gym.id),
+    ...gyms.filter(gym => gym.ownerEmail === user.email).map(gym => gym.id),
+  ];
   const ownerAttendance = attendance.filter(item => item.ownerEmail === user.email && ownedGymIds.includes(item.gymId));
   const ownerBookings = bookings.filter(item => item.ownerEmail === user.email && ownedGymIds.includes(item.gymId));
   const [gymDraft, setGymDraft] = useState({ name: "", city: user.city || "", address: "", type: "Strength & Conditioning", pricePerDay: "299", amenities: "Weights, Locker room", ownershipType: "Partnered", companyCode: "" });

@@ -229,7 +229,7 @@ export default function ReviewsPage() {
         setComposerOpen(false);
         setSubmitSuccess(false);
       }, 1200);
-    } catch (err) {
+    } catch {
       // Error handling
       setSubmitError("Failed to submit review. Please try again.");
     } finally {

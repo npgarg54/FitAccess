@@ -1,7 +1,6 @@
 /* StorePage.jsx: Fitness product catalog and cart-add interactions. */
 import React, { useMemo, useState } from "react";
 import { ShoppingBag, Star, Search, SlidersHorizontal } from "lucide-react";
-import { INITIAL_PRODUCTS } from "../../data/mockData";
 import { useApp } from "../../context/AppContext";
 import "./StorePage.css";
 
@@ -10,11 +9,11 @@ export default function StorePage() {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("Featured");
-  const { addToCart } = useApp();
+  const { addToCart, products: storeProducts, apiLoading } = useApp();
   const categories = ["All", "Supplements", "Merchandise", "Accessories"];
   const products = useMemo(() => {
     const q = search.trim().toLowerCase();
-    let list = INITIAL_PRODUCTS.filter(
+    let list = storeProducts.filter(
       (p) =>
         (category === "All" || p.category === category) &&
         (!q ||
@@ -27,7 +26,7 @@ export default function StorePage() {
     if (sort === "Top Rated")
       list = [...list].sort((a, b) => b.rating - a.rating);
     return list;
-  }, [category, search, sort]);
+  }, [category, search, sort, storeProducts]);
   return (
     <div
       className="section-container store-page"
@@ -137,8 +136,8 @@ export default function StorePage() {
           ))}
         </div>
         <div style={{ marginTop: 12, fontSize: ".78rem" }} className="muted">
-          Showing <strong className="text-accent">{products.length}</strong> of{" "}
-          {INITIAL_PRODUCTS.length} products
+          {apiLoading ? "Loading store..." : <>Showing <strong className="text-accent">{products.length}</strong> of{" "}
+          {storeProducts.length} products</>}
         </div>
       </div>
 
@@ -161,6 +160,8 @@ export default function StorePage() {
               className="glass-panel hover-card"
               style={{
                 overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
                 animation: `fadeInUp .5s ease ${i * 60}ms both`,
               }}
             >
@@ -188,7 +189,7 @@ export default function StorePage() {
                   {p.category}
                 </span>
               </div>
-              <div style={{ padding: 20 }}>
+              <div style={{ padding: 20, display: "flex", flexDirection: "column", flex: 1 }}>
                 <div
                   style={{
                     display: "flex",
@@ -216,7 +217,8 @@ export default function StorePage() {
                     display: "flex",
                     alignItems: "baseline",
                     gap: 8,
-                    marginTop: 12,
+                    marginTop: "auto",
+                    paddingTop: 12,
                   }}
                 >
                   <strong

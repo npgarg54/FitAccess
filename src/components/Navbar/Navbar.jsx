@@ -26,13 +26,13 @@ export default function Navbar() {
 
   return <header style={{ position:"fixed", top:0, left:0, right:0, height:"var(--nav-height)", zIndex:1000, borderBottom:"1px solid var(--glass-border)", background:"var(--nav-bg)", backdropFilter:"blur(12px)", WebkitBackdropFilter:"blur(12px)" }}>
     <div style={{ maxWidth:"var(--max-width)", height:"100%", margin:"0 auto", padding:"0 24px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:18 }}>
-      <Link to="/" onClick={() => go("/")} style={{ display:"flex", alignItems:"center", gap:8, fontWeight:800, fontSize:"1.5rem", flexShrink:0 }}>
-        <Dumbbell className="text-accent" size={32}/><span>fit<span className="text-accent">Access</span></span>
+      <Link to="/" onClick={() => go("/")} style={{ display:"flex", alignItems:"center", gap:8, fontWeight:800, fontSize:"1.65rem", flexShrink:0 }}>
+        <Dumbbell className="text-accent" size={34}/><span>fit<span className="text-accent">Access</span></span>
       </Link>
-      <nav className="desktop-only" style={{ display:"flex", alignItems:"center", gap:20, fontWeight:500 }}>
+      <nav className="desktop-only" style={{ display:"flex", alignItems:"center", gap:24, fontWeight:500 }}>
         {links.map(([path,label,Icon]) => {
           const active = path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
-          return <button key={path} className="nav-btn" onClick={() => go(path)} style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 4px", color:active?"var(--accent-primary)":"var(--text-primary)", fontWeight:active?700:500 }}><Icon size={15}/>{label}</button>;
+          return <button key={path} className="nav-btn" onClick={() => go(path)} style={{ display:"flex", alignItems:"center", gap:7, padding:"7px 4px", color:active?"var(--accent-primary)":"var(--text-primary)", fontWeight:active?700:500 }}><Icon size={17}/>{label}</button>;
         })}
       </nav>
       <div className="desktop-only" style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -40,9 +40,9 @@ export default function Navbar() {
         <button aria-label="Open shopping cart" onClick={() => setCartOpen(true)} title="Shopping cart" style={{ position:"relative", background:"transparent", border:0, color:"var(--text-secondary)", padding:8 }}>
           <ShoppingBag size={19}/>{cartCount > 0 && <span style={{ position:"absolute", top:0, right:0, minWidth:18, height:18, borderRadius:99, background:"var(--accent-primary)", color:"#fff", fontSize:11, display:"grid", placeItems:"center" }}>{cartCount}</span>}
         </button>
-        <button onClick={() => go(user ? "/account" : "/login")} style={{ display:"flex", alignItems:"center", gap:8, padding:"7px 11px", border:"1px solid var(--glass-border)", borderRadius:999, background:"var(--glass-bg)", color:"var(--text-primary)" }}>
-          <span style={{ width:25, height:25, borderRadius:"50%", background:"var(--accent-primary)", display:"grid", placeItems:"center", fontSize:12, fontWeight:800, color:"#fff" }}>{user ? (user.name || "U").charAt(0).toUpperCase() : "?"}</span>
-          <span style={{ fontSize:12, fontWeight:700 }}>{user ? (user.name || "Account").split(" ")[0] : "Sign in"}</span>
+        <button onClick={() => go(user ? "/account" : "/login")} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 14px", border:"1px solid var(--glass-border)", borderRadius:999, background:"var(--glass-bg)", color:"var(--text-primary)" }}>
+          <span style={{ width:28, height:28, borderRadius:"50%", background:"var(--accent-primary)", display:"grid", placeItems:"center", fontSize:13, fontWeight:800, color:"#fff" }}>{user ? (user.name || "U").charAt(0).toUpperCase() : "?"}</span>
+          <span style={{ fontSize:14, fontWeight:700 }}>{user ? (user.name || "Account").split(" ")[0] : "Sign in"}</span>
         </button>
       </div>
       <div className="mobile-only" style={{ alignItems:"center", gap:5 }}>

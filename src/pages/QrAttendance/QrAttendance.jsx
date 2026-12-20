@@ -6,16 +6,20 @@ import { useApp } from "../../context/AppContext";
 import "./QrAttendance.css";
 
 export default function QrAttendance() {
-  const { bookings, attendance, verifyBooking, user, ownerGyms, setNotice } = useApp();
+  const { bookings, attendance, verifyBooking, user, gyms, ownerGyms, setNotice } = useApp();
   const [selectedId, setSelectedId] = useState("");
+  const [passCodeInput, setPassCodeInput] = useState("");
   const [scanned, setScanned] = useState(false);
 
   // Customers can only view their own passes. They never receive scan/verification controls.
   const customerBookings = useMemo(() => bookings.filter(item => item.memberEmail === user?.email), [bookings, user?.email]);
-  // The owner scanner is restricted to bookings for gym IDs owned by the signed-in owner.
-  const ownedGyms = ownerGyms.filter(gym => gym.ownerEmail === user?.email);
-  const ownedGymIds = ownedGyms.map(gym => gym.id);
-  const ownerBookings = useMemo(() => bookings.filter(item => item.ownerEmail === user?.email && ownedGymIds.includes(item.gymId)), [bookings, user?.email, ownerGyms]);
+  // The owner scanner includes both owner-published gyms and flagship Owned gyms assigned to this owner.
+  const ownedGyms = useMemo(() => [
+    ...ownerGyms.filter(gym => gym.ownerEmail === user?.email),
+    ...gyms.filter(gym => gym.ownerEmail === user?.email),
+  ], [ownerGyms, gyms, user?.email]);
+  const ownedGymIds = useMemo(() => ownedGyms.map(gym => gym.id), [ownedGyms]);
+  const ownerBookings = useMemo(() => bookings.filter(item => item.ownerEmail === user?.email && ownedGymIds.includes(item.gymId)), [bookings, user?.email, ownedGymIds]);
   const ownerAttendance = attendance.filter(item => item.ownerEmail === user?.email && ownedGymIds.includes(item.gymId));
   const list = user?.role === "owner" ? ownerBookings : customerBookings;
   const selectedBooking = list.find(item => item.id === selectedId) || list.find(item => item.status === "Active") || list[0];
@@ -24,8 +28,17 @@ export default function QrAttendance() {
   // Simulate a scan only in an owner session; context verifies exact gym ownership again.
   const handleScan = () => {
     if (user?.role !== "owner") { setNotice("Only a gym owner can scan passes."); return; }
-    if (!activeBooking) { setNotice("Select an active booking from one of your gyms."); return; }
-    if (verifyBooking(activeBooking.id)) setScanned(true);
+    const typed = passCodeInput.trim();
+    const matchedByCode = typed
+      ? ownerBookings.find(item => item.qrCodeValue === typed || item.id === typed)
+      : null;
+    const target = matchedByCode || activeBooking;
+    if (!target) { setNotice("Select an active booking or enter a valid pass code for your gym."); return; }
+    if (verifyBooking(target.id)) {
+      setSelectedId(target.id);
+      setPassCodeInput("");
+      setScanned(true);
+    }
   };
 
   if (!user) return <Navigate to="/login" replace />;
@@ -37,13 +50,13 @@ export default function QrAttendance() {
     <div className="mb-4"><Link to="/account" className="btn btn-outline back-link-btn">&larr; Back to Dashboard</Link></div>
     {user.role === "owner" && ownedGyms.length === 0 ? <div className="glass-panel owner-empty-list"><h3>No gym listings assigned</h3><p className="muted">Publish your gym in Account → Manage gyms before scanning passes.</p><Link className="btn btn-primary" to="/account">Manage gyms</Link></div> : <div className="qr-grid">
       <div className="glass-panel qr-main-panel">
-        {user.role === "owner" && <label className="qr-booking-select">Booking requests for your gyms<select className="form-input" value={selectedBooking?.id || ""} onChange={event => { setSelectedId(event.target.value); setScanned(false); }}><option value="">Choose a booking</option>{ownerBookings.map(item => <option key={item.id} value={item.id}>{item.gymName} — {item.memberName} — {item.date} ({item.status})</option>)}</select></label>}
+        {user.role === "owner" && <><label className="qr-booking-select">Booking requests for your gyms<select className="form-input" value={selectedBooking?.id || ""} onChange={event => { setSelectedId(event.target.value); setScanned(false); }}><option value="">Choose a booking</option>{ownerBookings.map(item => <option key={item.id} value={item.id}>{item.gymName} — {item.memberName} — {item.date} ({item.status})</option>)}</select></label><label className="qr-booking-select">Or enter / paste pass code (optional)<input className="form-input" value={passCodeInput} onChange={event => { setPassCodeInput(event.target.value); setScanned(false); }} placeholder="e.g. FIT-gym-1-... or BK-..." /></label></>}
         <div className="qr-header-info"><div><span className="badge badge-green">{user.role === "owner" ? (activeBooking ? activeBooking.status.toUpperCase() : "OWNER SCANNER") : (selectedBooking ? selectedBooking.status.toUpperCase() : "NO PASS YET")}</span><h2 className="qr-gym-name">{selectedBooking?.gymName || "FitAccess Pass"}</h2><p className="muted qr-gym-loc">{selectedBooking ? `${selectedBooking.city} · ${selectedBooking.date}` : (user.role === "owner" ? "No booking requests yet" : "Book a gym to generate your pass")}</p></div><div className="qr-header-right"><span className="muted qr-id">{selectedBooking?.id || "—"}</span><strong className="text-accent qr-time">{selectedBooking?.slot || ""}</strong></div></div>
         {user.role !== "owner" && customerBookings.length > 1 && <label className="qr-booking-select">Your passes<select className="form-input" value={selectedBooking?.id || ""} onChange={event => setSelectedId(event.target.value)}>{customerBookings.map(item => <option key={item.id} value={item.id}>{item.gymName} — {item.date} ({item.status})</option>)}</select></label>}
         {selectedBooking ? <div className={`qr-display-box ${scanned ? "scanned-success" : ""}`}>
           {user.role === "owner" && scanned ? <div className="scan-success-message animate-fade-in"><CheckCircle size={64} color="var(--accent-primary)"/><h3>Access Granted</h3><p>Pass verified for {selectedBooking.memberName}.</p></div> : <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:12}}><div className="qr-code-wrapper"><QrCode size={180} color="#111827"/></div><span className="qr-code-text">{selectedBooking.qrCodeValue}</span><span className="text-accent qr-preview-label">{user.role === "owner" ? <><ScanLine size={14}/> Pass ready for owner verification</> : <><ShieldCheck size={14}/> Show this pass to the gym owner</>}</span></div>}
         </div> : <div className="qr-display-box"><div className="scan-success-message"><QrCode size={54}/><h3>{user.role === "owner" ? "No requests yet" : "No gym pass yet"}</h3><p>{user.role === "owner" ? "Customer bookings for your gyms will appear here." : "Find a gym and book a pass to see your QR pass here."}</p>{user.role !== "owner" && <Link className="btn btn-primary" to="/locations">Find a gym</Link>}</div></div>}
-        {user.role === "owner" && <>{!scanned ? <button onClick={handleScan} className="btn btn-primary qr-scan-btn w-full" disabled={!activeBooking}>Simulate Owner Scan</button> : <button onClick={() => setScanned(false)} className="btn btn-outline qr-scan-btn mt-2 w-full">Ready for next pass</button>}</>}
+        {user.role === "owner" && <>{!scanned ? <button onClick={handleScan} className="btn btn-primary qr-scan-btn w-full" disabled={!activeBooking && !passCodeInput.trim()}>Simulate Owner Scan</button> : <button onClick={() => setScanned(false)} className="btn btn-outline qr-scan-btn mt-2 w-full">Ready for next pass</button>}</>}
         {user.role === "owner" && <p className="muted" style={{fontSize:12,marginTop:12}}>Only bookings associated with your published gym IDs are shown. The verification action checks ownership again before updating attendance.</p>}
       </div>
       <div className="glass-panel qr-logs-panel"><h3 className="logs-title"><History size={17} className="text-accent mr-2"/>{user.role === "owner" ? "Your gym attendance" : "Your check-in history"}</h3><div className="log-list mt-4">

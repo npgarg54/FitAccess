@@ -3,6 +3,19 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { addItem, changeItemQuantity, removeItem, clearCart as clearReduxCart, replaceCart } from "../store/features/cartSlice";
 import { INITIAL_GYMS, INITIAL_PRODUCTS, INITIAL_REVIEWS } from "../data/mockData";
+import {
+  fetchGyms,
+  fetchProducts,
+  fetchReviews,
+  fetchBookings,
+  fetchAttendance,
+  loginUserApi,
+  registerUserApi,
+  createBookingApi,
+  updateBookingStatusApi,
+  createAttendanceApi,
+  createReviewApi,
+} from "../services/api";
 
 const AppContext = createContext();
 // Safely parse one localStorage value and return a fallback if storage is empty or malformed.
@@ -50,12 +63,19 @@ export function AppProvider({ children }) {
   const [selectedPlan, setSelectedPlan] = useState(() => readSaved("fitaccess_plan", null));
   const [bookings, setBookings] = useState(() => readSaved("fitaccess_bookings", []));
   const [attendance, setAttendance] = useState(() => readSaved("fitaccess_attendance", []));
+  const [gyms, setGyms] = useState(() =>
+    INITIAL_GYMS.map((g) => (g.type === "Owned" ? { ...g, ownerEmail: "owner@test.com" } : g))
+  );
+  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [apiLoading, setApiLoading] = useState(false);
+  const [apiError, setApiError] = useState("");
+  const [apiConnected, setApiConnected] = useState(false);
   const [reviews, setReviews] = useState(() => {
     const saved = readSaved("fitaccess_reviews", []);
     if (!Array.isArray(saved) || saved.length === 0) return INITIAL_REVIEWS;
     const map = new Map();
     INITIAL_REVIEWS.forEach(r => map.set(r.id, r));
-    saved.forEach(r => map.set(r.id, { ...(map.get(r.id) || {}), ...r }));
+    saved.forEach(r => map.set(r.id, { ...map.get(r.id), ...r }));
     return Array.from(map.values());
   });
   const [orders, setOrders] = useState(() => readSaved("fitaccess_orders", []));
@@ -63,6 +83,51 @@ export function AppProvider({ children }) {
   // Owner-managed listings and customer saved checkout details persist locally for this Phase 2 demo.
   const [ownerGyms, setOwnerGyms] = useState(() => readSaved("fitaccess_owner_gyms", []));
   const [ownerMemberships, setOwnerMemberships] = useState(() => readSaved("fitaccess_owner_memberships", []));
+
+  // Fetch catalog & activity from JSON Server when running; keep local fallback if offline.
+  useEffect(() => {
+    let active = true;
+    const loadFromApi = async () => {
+      setApiLoading(true);
+      setApiError("");
+      try {
+        const [apiGyms, apiProducts, apiReviews, apiBookings, apiAttendance] = await Promise.all([
+          fetchGyms(),
+          fetchProducts(),
+          fetchReviews(),
+          fetchBookings(),
+          fetchAttendance(),
+        ]);
+        if (!active) return;
+        if (Array.isArray(apiGyms) && apiGyms.length > 0) setGyms(apiGyms);
+        if (Array.isArray(apiProducts) && apiProducts.length > 0) setProducts(apiProducts);
+        if (Array.isArray(apiReviews) && apiReviews.length > 0) setReviews(apiReviews);
+        if (Array.isArray(apiBookings) && apiBookings.length > 0) {
+          setBookings((prev) => {
+            const map = new Map(prev.map((b) => [b.id, b]));
+            apiBookings.forEach((b) => map.set(b.id, b));
+            return Array.from(map.values());
+          });
+        }
+        if (Array.isArray(apiAttendance) && apiAttendance.length > 0) {
+          setAttendance((prev) => {
+            const map = new Map(prev.map((a) => [a.id, a]));
+            apiAttendance.forEach((a) => map.set(a.id, a));
+            return Array.from(map.values());
+          });
+        }
+        setApiConnected(true);
+      } catch (err) {
+        if (!active) return;
+        setApiConnected(false);
+        setApiError(err.message || "JSON Server offline — using local demo data.");
+      } finally {
+        if (active) setApiLoading(false);
+      }
+    };
+    loadFromApi();
+    return () => { active = false; };
+  }, []);
 
   // Re-read the cart after the one-time demo initializer has run, then persist Redux changes.
   useEffect(() => {
@@ -126,7 +191,7 @@ export function AppProvider({ children }) {
     // Reuse saved browser state only when its email matches the account being opened.
     const sameAccountState = previous?.email?.toLowerCase() === email ? previous : {};
     const nextUser = {
-      ...(account || {}), ...sameAccountState, email, role, name: fallbackName,
+      ...account, ...sameAccountState, email, role, name: fallbackName,
       phone: account?.phone || sameAccountState.phone || "", city: account?.city || sameAccountState.city || "", age: account?.age || sameAccountState.age || "",
       walletBalance: Number.isFinite(sameAccountState.walletBalance) ? sameAccountState.walletBalance : (Number.isFinite(account?.walletBalance) ? account.walletBalance : 1500),
       passBalance: Number.isFinite(sameAccountState.passBalance) ? sameAccountState.passBalance : (Number.isFinite(account?.passBalance) ? account.passBalance : 0),
@@ -138,10 +203,50 @@ export function AppProvider({ children }) {
     setNotice(`Welcome to FitAccess, ${fallbackName}!`);
   };
   const logout = () => { setUser(null); dispatch(clearReduxCart()); setSelectedPlan(null); localStorage.removeItem("fitaccess_role"); setNotice("You have been signed out"); };
+
+  // Authenticate via JSON Server API first, falling back to local demo accounts if server is offline.
+  const loginWithApi = async ({ email, password, role }) => {
+    try {
+      const apiUser = await loginUserApi({ email, password, role });
+      setApiConnected(true);
+      login(apiUser);
+      return apiUser;
+    } catch (err) {
+      if (err.message === "Invalid email, password, or account type.") throw err;
+      // Network error (JSON Server not started): fallback to local demo credentials.
+      const cleanEmail = email.trim().toLowerCase();
+      const accounts = readSaved("fitaccess_accounts", []);
+      const localMatch = accounts.find(
+        (item) => item.email.toLowerCase() === cleanEmail && item.password === password && item.role === role
+      );
+      if (localMatch) { login(localMatch); return localMatch; }
+      const demo =
+        role === "user" && cleanEmail === "user@test.com" && password === "password"
+          ? { email: "user@test.com", name: "Arjun Mehta", role: "user", city: "Mumbai", phone: "+91 98765 43210", age: 22 }
+          : role === "owner" && cleanEmail === "owner@test.com" && password === "password"
+            ? { email: "owner@test.com", name: "Iron Temple Gym", role: "owner", city: "Mumbai", phone: "+91 98765 00000", age: 35 }
+            : null;
+      if (demo) { login(demo); return demo; }
+      throw new Error("Email, password or account type doesn't match. You can use the demo credentials below.");
+    }
+  };
+
+  // Register via JSON Server API first, falling back to localStorage if server is offline.
+  const registerWithApi = async (profile) => {
+    try {
+      const created = await registerUserApi(profile);
+      setApiConnected(true);
+      register(created);
+      return true;
+    } catch (err) {
+      if (err.message.includes("already exists")) throw err;
+      return register(profile);
+    }
+  };
   // Update the current profile and mirror editable details into the registered account record.
   const saveProfile = (profile) => {
     setUser(current => {
-      const next = { ...(current || {}), ...profile };
+      const next = { ...current, ...profile };
       if (next.email) {
         const accounts = readSaved("fitaccess_accounts", []);
         localStorage.setItem("fitaccess_accounts", JSON.stringify(accounts.map(account => account.email === next.email ? { ...account, ...profile } : account)));
@@ -152,12 +257,12 @@ export function AppProvider({ children }) {
   };
   // Persist payment labels for this account; the demo stores labels only, never full card data.
   const savePaymentMethods = (methods) => {
-    setUser(current => { const next = { ...(current || {}), savedPaymentMethods: methods }; const accounts = readSaved("fitaccess_accounts", []); localStorage.setItem("fitaccess_accounts", JSON.stringify(accounts.map(account => account.email === next.email ? { ...account, savedPaymentMethods: methods } : account))); return next; });
+    setUser(current => { const next = { ...current, savedPaymentMethods: methods }; const accounts = readSaved("fitaccess_accounts", []); localStorage.setItem("fitaccess_accounts", JSON.stringify(accounts.map(account => account.email === next.email ? { ...account, savedPaymentMethods: methods } : account))); return next; });
     setNotice("Payment methods saved on this device");
   };
   // Save delivery addresses against the active account on this browser.
   const saveAddresses = (addresses) => {
-    setUser(current => { const next = { ...(current || {}), savedAddresses: addresses }; const accounts = readSaved("fitaccess_accounts", []); localStorage.setItem("fitaccess_accounts", JSON.stringify(accounts.map(account => account.email === next.email ? { ...account, savedAddresses: addresses } : account))); return next; });
+    setUser(current => { const next = { ...current, savedAddresses: addresses }; const accounts = readSaved("fitaccess_accounts", []); localStorage.setItem("fitaccess_accounts", JSON.stringify(accounts.map(account => account.email === next.email ? { ...account, savedAddresses: addresses } : account))); return next; });
     setNotice("Addresses saved on this device");
   };
   // Attach every owner-created gym to the currently signed-in owner email.
@@ -219,8 +324,10 @@ export function AppProvider({ children }) {
     if (!usePass && (user.walletBalance || 0) < gym.pricePerDay) { setNotice("Insufficient passes and wallet balance. Please top up."); return false; }
     setUser(current => ({ ...current, passBalance: Math.max(0, (current.passBalance || 0) - (usePass ? 1 : 0)), walletBalance: (current.walletBalance || 0) - (usePass ? 0 : gym.pricePerDay) }));
     if (!usePass) recordTransaction("Gym pass", gym.pricePerDay, `Day pass for ${gym.name}`);
-    const booking = { id: `BK-${Date.now()}`, gymId: gym.id, gymName: gym.name, ownerEmail: ownerGyms.some(item => item.id === gym.id && item.ownerEmail === gym.ownerEmail) ? gym.ownerEmail : null, city: gym.city, date, slot, price: gym.pricePerDay, memberName: user.name || "FitAccess Member", memberEmail: user.email || "member@example.com", status: "Active", qrCodeValue: `FIT-${gym.id}-${Date.now()}` };
+    const resolvedOwnerEmail = gym.ownerEmail || (gym.type === "Owned" ? "owner@test.com" : null);
+    const booking = { id: `BK-${Date.now()}`, gymId: gym.id, gymName: gym.name, ownerEmail: resolvedOwnerEmail, city: gym.city, date, slot, price: gym.pricePerDay, memberName: user.name || "FitAccess Member", memberEmail: user.email || "member@example.com", status: "Active", qrCodeValue: `FIT-${gym.id}-${Date.now()}` };
     setBookings(current => [booking, ...current]);
+    createBookingApi(booking).catch(() => {});
     setNotice(`Pass booked for ${gym.name}. ${usePass ? "1 day pass used." : `₹${gym.pricePerDay} deducted from wallet.`}`);
     return true;
   };
@@ -231,7 +338,9 @@ export function AppProvider({ children }) {
       return false;
     }
     const booking = bookings.find(item => item.id === bookingId);
-    const ownsGym = ownerGyms.some(gym => gym.id === booking?.gymId && gym.ownerEmail === user.email);
+    const ownsGym =
+      ownerGyms.some(gym => gym.id === booking?.gymId && gym.ownerEmail === user.email) ||
+      gyms.some(gym => gym.id === booking?.gymId && gym.ownerEmail === user.email);
     if (!booking || !ownsGym || booking.ownerEmail !== user.email) {
       setNotice("Access denied: this pass does not belong to one of your gyms.");
       return false;
@@ -241,7 +350,10 @@ export function AppProvider({ children }) {
       return false;
     }
     setBookings(current => current.map(item => item.id === bookingId ? { ...item, status: "Checked-In" } : item));
-    setAttendance(current => [{ id: `ATT-${Date.now()}`, gymId: booking.gymId, ownerEmail: user.email, gymName: booking.gymName, city: booking.city, timestamp: new Date().toLocaleString(), memberName: booking.memberName || "FitAccess Member", memberEmail: booking.memberEmail || "member@example.com", bookingId: booking.id, status: "Present", verificationType: "Owner demo QR verification" }, ...current]);
+    updateBookingStatusApi(bookingId, "Checked-In").catch(() => {});
+    const attendanceRecord = { id: `ATT-${Date.now()}`, gymId: booking.gymId, ownerEmail: user.email, gymName: booking.gymName, city: booking.city, timestamp: new Date().toLocaleString(), memberName: booking.memberName || "FitAccess Member", memberEmail: booking.memberEmail || "member@example.com", bookingId: booking.id, status: "Present", verificationType: "Owner demo QR verification" };
+    setAttendance(current => [attendanceRecord, ...current]);
+    createAttendanceApi(attendanceRecord).catch(() => {});
     setNotice(`Access granted at ${booking.gymName}`);
     return true;
   };
@@ -267,14 +379,15 @@ export function AppProvider({ children }) {
       helpfulCount: 0,
     };
     setReviews(current => [newReview, ...current]);
+    createReviewApi(newReview).catch(() => {});
     setNotice(isMember ? "Thanks! Your verified member review has been published." : "Thanks! Your review has been added to community experiences.");
     return newReview;
   };
 
   return <AppContext.Provider value={{
     cart, addToCart, changeQuantity, removeFromCart, clearCart, checkoutCart, cartOpen, setCartOpen, orders, transactions,
-    theme, setTheme, notice, setNotice, user, login, register, logout, saveProfile, savePaymentMethods, saveAddresses, topUpWallet,
-    selectedPlan, choosePlan, gyms: INITIAL_GYMS, products: INITIAL_PRODUCTS, reviews, addReview,
+    theme, setTheme, notice, setNotice, user, login, register, loginWithApi, registerWithApi, logout, saveProfile, savePaymentMethods, saveAddresses, topUpWallet,
+    selectedPlan, choosePlan, gyms, products, reviews, addReview, apiLoading, apiError, apiConnected,
     bookings, bookGymPass, attendance, verifyBooking, ownerGyms, ownerMemberships, publishGym, removeOwnerGym, publishMembership, removeOwnerMembership
   }}>{children}</AppContext.Provider>;
 }

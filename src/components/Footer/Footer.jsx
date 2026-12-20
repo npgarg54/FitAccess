@@ -48,8 +48,9 @@ export default function Footer() {
           </div>
 
           <div style={{padding:16,borderRadius:12,background:"var(--glass-bg)",border:"1px solid var(--glass-border)"}}>
-            <h4 style={{fontWeight:800,color:"var(--text-primary)",fontSize:12,margin:"0 0 6px"}}>Phase 2 Interactive Demo</h4>
-            <p style={{fontSize:11,lineHeight:1.6,color:"#94a3b8"}}>Interactive React pages with Context API state, localStorage persistence, demo authentication, cart actions, theme switching, and form handling. Live APIs are planned for Phase 3.</p>
+            <h4 style={{fontWeight:800,color:"var(--text-primary)",fontSize:12,margin:"0 0 6px"}}>One Pass. 500+ Gyms.</h4>
+            <p style={{fontSize:11,lineHeight:1.6,color:"var(--text-secondary)",marginBottom:10}}>Instant QR check-in, flexible day passes, and curated supplements across India's top fitness hubs.</p>
+            <button onClick={()=>go("/memberships")} style={{background:"none",border:"none",padding:0,color:"var(--accent-primary)",fontSize:12,fontWeight:700,cursor:"pointer"}}>Explore Memberships →</button>
           </div>
         </div>
 

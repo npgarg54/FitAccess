@@ -8,7 +8,6 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react";
-import { INITIAL_GYMS } from "../../data/mockData";
 import { useApp } from "../../context/AppContext";
 import { Link } from "react-router-dom";
 import "./LocationsPage.css";
@@ -19,7 +18,7 @@ export default function LocationsPage() {
   const [city, setCity] = useState("All Cities");
   const [type, setType] = useState("All Types");
   const [rating, setRating] = useState("Any Rating");
-  const { bookGymPass, user, ownerGyms, removeOwnerGym, setNotice } = useApp();
+  const { bookGymPass, user, gyms, ownerGyms, removeOwnerGym, apiLoading } = useApp();
   const [selectedGym, setSelectedGym] = useState(null);
   const [bookingDate, setBookingDate] = useState(new Date().toISOString().slice(0, 10));
   const [bookingSlot, setBookingSlot] = useState("06:00 AM - 08:00 AM");
@@ -30,10 +29,10 @@ export default function LocationsPage() {
   };
 
 
-  const cities = ["All Cities", ...new Set([...INITIAL_GYMS.map((g) => g.city), ...ownerGyms.map(g => g.city)])];
+  const cities = ["All Cities", ...new Set([...gyms.map((g) => g.city), ...ownerGyms.map(g => g.city)])];
   const filteredGyms = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return [...INITIAL_GYMS, ...ownerGyms].filter((g) => {
+    return [...gyms, ...ownerGyms].filter((g) => {
       const matchesSearch =
         !q ||
         [g.name, g.city, g.area, g.address, ...g.amenities]
@@ -46,7 +45,7 @@ export default function LocationsPage() {
         rating === "Any Rating" || g.rating >= Number(rating);
       return matchesSearch && matchesCity && matchesType && matchesRating;
     });
-  }, [search, city, type, rating, ownerGyms]);
+  }, [search, city, type, rating, gyms, ownerGyms]);
 
   if (user?.role === "owner") return <div className="section-container owner-public-page"><p className="text-accent owner-page-kicker">OWNER WORKSPACE</p><h1 className="section-title">YOUR <span className="text-gradient">GYM LISTINGS</span></h1><p className="section-subtitle">As a gym owner, manage the locations you publish instead of booking another gym.</p><div className="owner-listing-actions"><Link className="btn btn-primary" to="/account">Manage gyms in account</Link></div><div className="owner-published-grid">{ownerGyms.filter(gym => gym.ownerEmail === user.email).map(gym => <article className="glass-panel owner-published-card" key={gym.id}><span className="account-status-pill"><span/>{gym.status}</span><h3>{gym.name}</h3><p>{gym.address}</p><p className="muted">{gym.city} · {gym.type}</p><strong>₹{gym.pricePerDay}/day</strong><button className="btn btn-outline" onClick={() => removeOwnerGym(gym.id)}>Remove listing</button></article>)}</div>{!ownerGyms.some(gym => gym.ownerEmail === user.email) && <div className="glass-panel owner-empty-list"><h3>No gyms published yet</h3><p className="muted">Create your first gym listing from Account → Manage gyms.</p><Link className="btn btn-primary" to="/account">Open owner dashboard</Link></div>}</div>;
 
@@ -162,9 +161,8 @@ export default function LocationsPage() {
           }}
         >
           <span className="muted" style={{ fontSize: ".78rem" }}>
-            Showing{" "}
-            <strong className="text-accent">{filteredGyms.length}</strong> of{" "}
-            {INITIAL_GYMS.length + ownerGyms.length} fitness centers
+            {apiLoading ? "Loading gyms..." : <>Showing <strong className="text-accent">{filteredGyms.length}</strong> of{" "}
+            {gyms.length + ownerGyms.length} fitness centers</>}
           </span>
           <button
             className="btn btn-outline"
@@ -200,6 +198,8 @@ export default function LocationsPage() {
               className="glass-panel hover-card"
               style={{
                 overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
                 animation: `fadeInUp .5s ease ${i * 50}ms both`,
               }}
             >
@@ -211,7 +211,7 @@ export default function LocationsPage() {
                 }}
               >
                 <img
-                  src={gym.image || INITIAL_GYMS[0]?.image}
+                  src={gym.image || gyms[0]?.image}
                   alt={gym.name}
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
@@ -249,7 +249,7 @@ export default function LocationsPage() {
                   {gym.type === "Owned" ? "Company Flagship" : "Partnered Gym"}
                 </span>
               </div>
-              <div style={{ padding: 20 }}>
+              <div style={{ padding: 20, display: "flex", flexDirection: "column", flex: 1 }}>
                 <div
                   style={{
                     display: "flex",
@@ -313,6 +313,7 @@ export default function LocationsPage() {
                     flexWrap: "wrap",
                     gap: 6,
                     marginTop: 12,
+                    marginBottom: 18,
                   }}
                 >
                   {gym.amenities.map((a) => (
@@ -328,7 +329,7 @@ export default function LocationsPage() {
                 <button
                   className="btn btn-outline"
                   onClick={() => { setBookingDate(new Date().toISOString().slice(0, 10)); setSelectedGym(gym); }}
-                  style={{ background:"var(--accent-secondary)", width:"100%", marginTop:18, padding:"10px 14px", fontSize:".85rem" }}
+                  style={{ background:"var(--accent-secondary)", width:"100%", marginTop:"auto", padding:"10px 14px", fontSize:".85rem" }}
                 >
                   <CalendarDays size={15} style={{ marginRight: 7 }} />
                   Book Day Pass — ₹{gym.pricePerDay}
